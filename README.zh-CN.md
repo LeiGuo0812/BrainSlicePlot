@@ -1,6 +1,6 @@
 # BrainSlicePlot
 
-[English](README.md) · [示例与配置](examples) · [完整参数手册](brainsliceplot/references/options.md) · [技能入口](brainsliceplot/SKILL.md) · [数据来源与许可](NOTICE.md)
+[English](README.md) · [墨黑配色](#ink-black) · [示例与配置](examples) · [完整参数手册](brainsliceplot/references/options.md) · [技能入口](brainsliceplot/SKILL.md) · [数据来源与许可](NOTICE.md)
 
 BrainSlicePlot 将 ROI 统计表、三维 NIfTI 标量图和四面体有限元电场画成正交脑切片。可在同一幅图中比较 1–6 个条件，也可把同一指标的多个切面排成一张图。所有条件共用色标，靶区与内部边界可独立设置。
 
@@ -39,13 +39,51 @@ python3.12 -m venv .venv
 
 如需读取自己的网格，执行 `python -m pip install ".[mesh]"` 安装 PyVista、VTK 和 meshio。内置三正交有限元示例可直接使用基础安装。
 
-## 2　八个可直接运行的示例
+<a id="ink-black"></a>
+
+## 墨黑配色 · Ink black
+
+**v1.1.0 新增**。色标前 10.8% 沿用灰白底色，从 `#F4F4F3` 过渡至 `#F0EFE9`，随后经中性灰逐渐加深，在色标上限达到纯黑 `#000000`。电场仍默认使用 Amber red，ROI 仍默认使用 Rocket。
+
+| [有限元切片](examples/ink-fem.json) · 0–0.45 V/m | [BN246 分区均值](examples/ink-roi.json) · 0–0.32 V/m |
+|---|---|
+| [![墨黑电场分布与青色左侧 A13 靶区](docs/ink-fem.png)](docs/ink-fem.png) | [![墨黑分区均值与浅暖白边界](docs/ink-roi.png)](docs/ink-roi.png) |
+
+两张图分别沿用原示例的切点、靶区和色标范围。点击图片可查看原图。ROI 图中未分区组织使用固定浅灰色，可能与低值脑区接近，可结合边界和图例辨别。
+
+```bash
+python -m brainsliceplot --project examples/ink-fem.json --out figures/ink-fem
+python -m brainsliceplot --project examples/ink-roi.json --out figures/ink-roi --formats png html
+```
+
+在浏览器中打开 `figures/ink-roi.html`，即可离线切换五套顺序配色。已有非负数据项目可直接加 `--palette ink`，或在 JSON 中写入 `"palette": "ink"`。含负值时请选 `balance`。
+
+<details>
+<summary>展开墨黑体素图、连续插值图和 12 层轴位拼图</summary>
+
+| [体素切片](examples/voxel.json) | [连续插值](examples/smooth.json) |
+|---|---|
+| [![墨黑 1 mm 体素切片](docs/ink-voxel.png)](docs/ink-voxel.png) | [![墨黑分组织连续插值](docs/ink-smooth.png)](docs/ink-smooth.png) |
+
+[![墨黑 12 层轴位切片，覆盖 BN246 全部脑区](docs/ink-axial.png)](docs/ink-axial.png)
+
+```bash
+python -m brainsliceplot --project examples/voxel.json --palette ink --out figures/ink-voxel
+python -m brainsliceplot --project examples/smooth.json --palette ink --out figures/ink-smooth
+python -m brainsliceplot --project examples/axial.json --palette ink --out figures/ink-axial
+```
+
+</details>
+
+## 2　十个可直接运行的示例
 
 将配置传给 `--project`。例如，运行 `python -m brainsliceplot --project examples/roi.json --out figures/roi` 可绘制下方 ROI 图。加上 `--formats png --dpi 100` 可快速预览。
 
 | 配置 | 用途 | 对应效果 |
 |---|---|---|
 | [fem.json](examples/fem.json) | 四面体与切平面求交，按逐单元场值着色 | [Amber red，灰白质交界](docs/fem.png) |
+| [ink-fem.json](examples/ink-fem.json) | 有限元切片，保留左 A13 高亮 | [墨黑，灰白质交界](docs/ink-fem.png) |
+| [ink-roi.json](examples/ink-roi.json) | BN246 三维均值 | [墨黑，浅暖白边界](docs/ink-roi.png) |
 | [voxel.json](examples/voxel.json) | 以 1 mm 方格显示分组织节点场采样 | [DAB brown，图谱边界](docs/voxel.png) |
 | [smooth.json](examples/smooth.json) | 分别在灰质和白质内插值 | [Mako，相邻脑区共边](docs/smooth.png) |
 | [roi.json](examples/roi.json) | 读取 BN246 三维均值表 | [Rocket，浅暖白边界](docs/roi.png) |
@@ -83,6 +121,7 @@ python3.12 -m venv .venv
 `examples/templates` 中的文件名需要替换。图谱和结果须已配准，坐标采用 RAS 毫米。内置的 `@bn246` 与 `@tissue` 对应示例 MNI152 空间。个体数据请使用对应空间的标签、掩膜和切点。
 
 ```bash
+python -m brainsliceplot --project examples/fem.json --palette ink --out figures/ink
 python -m brainsliceplot --project examples/roi.json --palette mako --no-target --out figures/parcels
 python -m brainsliceplot --project examples/volume.json --xyz -24 26 -10 --style smooth --out figures/new_cut
 python -m brainsliceplot --project examples/means.json --out figures/recomputed
@@ -94,7 +133,7 @@ python -m brainsliceplot --demo roi --formats png pdf svg html --out figures/rev
 
 | 参数 | 设置 |
 |---|---|
-| `palette` | 电场默认 `warm`，ROI 默认 `rocket`。另有 `dab`、`mako`，四套顺序色均保留灰白低值段。带负号的数据用 `balance` |
+| `palette` | 电场默认 `warm`，ROI 默认 `rocket`。另有 `dab`、`mako` 和墨黑 `ink`。五套顺序色均保留灰白低值段，`ink` 在色标上限达到纯黑。带负号的数据用 `balance` |
 | `vmax` | 比较条件时固定同一上限。Balance 使用 ±vmax，色标超限不改变原值 |
 | `boundary` | `tissue` 灰白质交界，`atlas` 图谱边界，`shared` 分区共边，`custom` 自定义，`none` 关闭 |
 | `line` | ROI 默认 `#F7F7F4`、0.35 pt、单次描线不透明度 0.28。局部场为 `#514B46`，线宽和不透明度随边界类型变化 |
@@ -117,6 +156,8 @@ python -m brainsliceplot --project figures/roi.resolved.json --verify figures/ro
 ```
 
 `.resolved.json` 保存生效参数及文件位置。`.record.json` 保存输入和程序文件的校验值、软件版本、色标、可见靶区及提示。ROI 另导出 `.roi.csv`。迁移时请连同原始输入一起复制并保持相对路径。复验会核对数据与绘图程序，配准和不同系统的字体仍需检查。默认保护同名输出，确认替换时再添加 `--force`。
+
+原有项目 JSON 可以继续使用。v1.1.0 修改了程序和色表文件，如需用 `--verify` 严格复验旧记录，请使用 [v1.0.0 源码](https://github.com/LeiGuo0812/BrainSlicePlot/tree/v1.0.0)。
 
 ## 6　作为技能调用
 

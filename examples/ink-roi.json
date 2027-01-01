@@ -1,0 +1,35 @@
+{
+  "kind": "roi",
+  "table": "@means",
+  "atlas": "@bn246",
+  "tissue": "@tissue",
+  "columns": [
+    "ti_mean",
+    "tacs_mean"
+  ],
+  "palette": "ink",
+  "xyz": [
+    -10,
+    18,
+    -19
+  ],
+  "unit": "V/m",
+  "vmax": 0.32,
+  "title": "BN246   /   ROI means",
+  "note": "Full 3D means   ·   GM + WM   ·   246 / 246",
+  "caption": "MNI152   ·   Fp1–FT8 and Fp2–FT7   ·   1 mA per pair",
+  "boundary": "atlas",
+  "target": {
+    "labels": [
+      49
+    ],
+    "name": "A13 · L  (#49)",
+    "color": "#04d6d6",
+    "show": true
+  },
+  "line": {
+    "color": "#f7f7f4",
+    "width": 0.35,
+    "alpha": 0.28
+  }
+}

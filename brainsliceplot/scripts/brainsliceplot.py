@@ -15,7 +15,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def read(path):
@@ -128,7 +128,7 @@ def parser():
     )
     p.add_argument("--style", choices=["parcel", "fem", "smooth", "voxel"])
     p.add_argument("--boundary", choices=["none", "tissue", "atlas", "shared", "custom"])
-    p.add_argument("--palette", choices=["warm", "dab", "rocket", "mako", "balance"])
+    p.add_argument("--palette", choices=[*read(ROOT / "assets" / "palettes.json"), "balance"])
     p.add_argument("--vmax", type=float)
     p.add_argument("--xyz", type=float, nargs=3, metavar=("X", "Y", "Z"))
     p.add_argument("--dpi", type=int)

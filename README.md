@@ -1,6 +1,6 @@
 # BrainSlicePlot
 
-[简体中文](README.zh-CN.md) · [Example gallery](#gallery) · [Project files](examples) · [Agent skill](brainsliceplot/SKILL.md) · [Data credits](NOTICE.md)
+[简体中文](README.zh-CN.md) · [Ink black](#ink-black) · [Example gallery](#gallery) · [Project files](examples) · [Agent skill](brainsliceplot/SKILL.md) · [Data credits](NOTICE.md)
 
 Draw orthogonal brain sections from ROI tables, 3D NIfTI maps, or tetrahedral electric fields. BrainSlicePlot keeps the same section coordinates, scale limits, target outlines and typography across conditions. Every export includes a configuration you can run again.
 
@@ -35,6 +35,40 @@ python3.12 -m venv .venv
 
 Open `figures/fem.png` or `figures/fem.pdf`. The examples below use `python` for the virtual environment's interpreter. You can substitute the full path shown above. Install `python -m pip install ".[mesh]"` to read a new tetrahedral mesh. The cached FEM example works with the base install.
 
+## Ink black
+
+New in **v1.1.0**. Ink black keeps the same off-white base as the other sequential palettes. The first 10.8% of the scale runs from `#F4F4F3` to `#F0EFE9`. The rest darkens through neutral grays to `#000000` at the upper limit. The field and ROI defaults remain Amber red and Rocket.
+
+| [Finite elements](examples/ink-fem.json) · 0–0.45 V/m | [BN246 means](examples/ink-roi.json) · 0–0.32 V/m |
+|---|---|
+| [![Ink black TI and tACS fields with left A13 in cyan](docs/ink-fem.png)](docs/ink-fem.png) | [![Ink black ROI means with light parcel borders](docs/ink-roi.png)](docs/ink-roi.png) |
+
+The two examples preserve the original slice coordinates, target and scale limits for each data type. Select a figure to inspect it at full size. The ROI figure uses a fixed light gray for unassigned tissue, which may look similar to low values.
+
+```bash
+python -m brainsliceplot --project examples/ink-fem.json --out figures/ink-fem
+python -m brainsliceplot --project examples/ink-roi.json --out figures/ink-roi --formats png html
+```
+
+To compare all five sequential palettes, open `figures/ink-roi.html` offline. Use `--palette ink` or `"palette": "ink"` in any nonnegative project. For maps with negative values, select `balance`.
+
+<details>
+<summary>View the voxel grid, interpolated sections and 12-slice montage in Ink black</summary>
+
+| [Voxel grid](examples/voxel.json) | [Continuous interpolation](examples/smooth.json) |
+|---|---|
+| [![Ink black on a 1 mm grid](docs/ink-voxel.png)](docs/ink-voxel.png) | [![Ink black with within-tissue interpolation](docs/ink-smooth.png)](docs/ink-smooth.png) |
+
+[![All 246 BN246 labels across twelve axial sections in Ink black](docs/ink-axial.png)](docs/ink-axial.png)
+
+```bash
+python -m brainsliceplot --project examples/voxel.json --palette ink --out figures/ink-voxel
+python -m brainsliceplot --project examples/smooth.json --palette ink --out figures/ink-smooth
+python -m brainsliceplot --project examples/axial.json --palette ink --out figures/ink-axial
+```
+
+</details>
+
 ## Gallery
 
 Select an example by passing its JSON to `--project`. For a quick preview, append `--formats png --dpi 100`. Publication exports default to PNG and PDF at 300 dpi for raster content.
@@ -42,6 +76,8 @@ Select an example by passing its JSON to `--project`. For a quick preview, appen
 | Data and display | Runnable example | Preview |
 |---|---|---|
 | Element-wise section · Amber red | [fem.json](examples/fem.json) | [Full figure](docs/fem.png) |
+| Element-wise section · Ink black | [ink-fem.json](examples/ink-fem.json) | [Full figure](docs/ink-fem.png) |
+| BN246 regional means · Ink black | [ink-roi.json](examples/ink-roi.json) | [Full figure](docs/ink-roi.png) |
 | 1 mm grid · DAB brown | [voxel.json](examples/voxel.json) | [Full figure](docs/voxel.png) |
 | Within-tissue interpolation · Mako | [smooth.json](examples/smooth.json) | [Full figure](docs/smooth.png) |
 | BN246 regional means · Rocket | [roi.json](examples/roi.json) | [Full figure](docs/roi.png) |
@@ -70,6 +106,7 @@ Select an example by passing its JSON to `--project`. For a quick preview, appen
 Copy an example to your analysis directory. Input paths are relative to the JSON file. Command-line overrides take precedence. Output paths are relative to the working directory.
 
 ```bash
+python -m brainsliceplot --project examples/fem.json --palette ink --out figures/ink
 python -m brainsliceplot --project examples/roi.json --palette mako --no-target --out figures/parcels
 python -m brainsliceplot --project examples/volume.json --xyz -24 26 -10 --style smooth --out figures/new_cut
 python -m brainsliceplot --project examples/means.json --out figures/recomputed
@@ -101,6 +138,8 @@ python -m brainsliceplot --project figures/roi.resolved.json --verify figures/ro
 ```
 
 `.resolved.json` stores effective settings. `.record.json` records input and renderer hashes, software versions, scale limits, target visibility and warnings. The check compares input and renderer hashes. It does not validate registration or enforce identical fonts. Move the original data with your project, preserving relative paths. ROI runs also export `.roi.csv`. Choose a fresh output name or explicitly use `--force` to replace previous outputs.
+
+For strict replay of a v1.0.0 record, use the [v1.0.0 source](https://github.com/LeiGuo0812/BrainSlicePlot/tree/v1.0.0). The renderer and palette file hashes changed in v1.1.0. Existing project JSON files still work.
 
 ## Use as a skill
 
