@@ -1,0 +1,8 @@
+{
+  "kind": "demo",
+  "montage": "frontal",
+  "style": "smooth",
+  "palette": "mako",
+  "boundary": "shared",
+  "vmax": 0.45
+}

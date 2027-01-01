@@ -1,0 +1,32 @@
+{
+  "kind": "roi",
+  "atlas": "@bn246",
+  "tissue": "@tissue",
+  "rows": [
+    {
+      "path": "data/frontal_TI_element_1mm.nii.gz",
+      "label": "TI"
+    },
+    {
+      "path": "data/frontal_tACS_element_1mm.nii.gz",
+      "label": "tACS"
+    }
+  ],
+  "xyz": [
+    -10,
+    18,
+    -19
+  ],
+  "unit": "V/m",
+  "target": {
+    "labels": [
+      49
+    ],
+    "name": "Left A13"
+  },
+  "boundary": "atlas",
+  "title": "BN246  /  3D means from NIfTI",
+  "scope": "all",
+  "vmax": 0.32,
+  "palette": "rocket"
+}

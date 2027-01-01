@@ -1,0 +1,24 @@
+{
+  "kind": "mesh",
+  "mesh": "subject.msh",
+  "rows": [
+    {
+      "label": "Magnitude",
+      "field": "magnE"
+    }
+  ],
+  "xyz": [
+    -10,
+    18,
+    -19
+  ],
+  "unit": "V/m",
+  "vmax": 0.45,
+  "tags": [
+    1,
+    2
+  ],
+  "boundary": "tissue",
+  "style": "fem",
+  "palette": "warm"
+}

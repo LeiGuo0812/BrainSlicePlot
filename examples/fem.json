@@ -1,0 +1,8 @@
+{
+  "kind": "demo",
+  "montage": "frontal",
+  "style": "fem",
+  "palette": "warm",
+  "boundary": "tissue",
+  "vmax": 0.45
+}

@@ -1,0 +1,4 @@
+include README.md README.zh-CN.md NOTICE.md
+recursive-include examples *.json *.tsv *.py *.md
+recursive-include docs *.png *.md
+recursive-include tests *.py

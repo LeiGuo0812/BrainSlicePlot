@@ -1,0 +1,66 @@
+Environment: SimNIBS 4.6.0 / MNI152 example data, release v4.1. Paired FEM fields computed with PETSc / HYPRE. Full head model used in both configurations.
+SHA-256 of source data
+4b98299e0a8a72944129d8af661c1b5b94003cdc0f6ffe5b2db5ac86dbbb78eb  BN_Atlas_246_1mm.nii.gz
+0f00843e7ec858b5bdb94904f25c57ffc811bf2a3546e73d577cec09fd5e0f35  m2m_MNI152/MNI152.msh
+169ec1f7c9509b3fc54fa90090140ae659de860cc610ac7d404bbbfaf2e85c86  m2m_MNI152/eeg_positions/EEG10-20_extended_SPM12.csv
+Selected solver records (GM percentiles at 1, 50, 90, 98, 99, 99.9 and 100 percent)
+SimNIBS 4.6.0 | example ('F5', 'P5', 'F6', 'P6')
+centre: F5
+centre: P5
+centre: F6
+simnibs/mesh_tools/mesh_io.py:3456: RuntimeWarning: divide by zero encountered in divide
+centre: P6
+Electrode tags: [2101 2102 2103 2104] elapsed (s) 219.84695887565613
+[ simnibs ] INFO: Using isotropic conductivities
+Tissue tags, counts: (array([1, 2], dtype=uint8), array([ 330141, 1127818]))
+[ simnibs ] INFO: Simulating electrode pair 2101 - 2102
+[ simnibs ] INFO: Using solver options: hypre
+[ simnibs ] INFO: Estimated current calibration error: 3.8%
+Pair 1 percentiles [0.00275346 0.07289524 0.19390235 0.25036289 0.86987772] elapsed 291.05874037742615
+[ simnibs ] INFO: Simulating electrode pair 2103 - 2104
+[ simnibs ] INFO: Using solver options: hypre
+[ simnibs ] INFO: Estimated current calibration error: 4.6%
+Pair 2 percentiles [0.00272792 0.07582415 0.19561179 0.25714048 1.02476951] elapsed 357.9312789440155
+TI GM percentiles (V/m) [0.0474573  0.09123962 0.1360813  0.16905371 0.18268242 0.2572775
+ 0.52020788]
+tACS GM percentiles (V/m) [0.07151723 0.14809195 0.22281571 0.28098895 0.30522839 0.35629964
+ 0.53789205]
+Finished in 358.8 s.
+SimNIBS 4.6.0 | frontal ('Fp1', 'FT8', 'Fp2', 'FT7')
+centre: Fp1
+simnibs/mesh_tools/mesh_io.py:3456: RuntimeWarning: divide by zero encountered in divide
+centre: FT8
+centre: Fp2
+centre: FT7
+Electrode tags: [2101 2102 2103 2104] elapsed (s) 237.37125182151794
+[ simnibs ] INFO: Using isotropic conductivities
+Tissue tags, counts: (array([1, 2], dtype=uint8), array([ 330141, 1127818]))
+[ simnibs ] INFO: Simulating electrode pair 2101 - 2102
+[ simnibs ] INFO: Using solver options: hypre
+[ simnibs ] INFO: Estimated current calibration error: 8.4%
+Pair 1 percentiles [0.00414486 0.05796786 0.17585009 0.23501456 2.21184731] elapsed 304.44412636756897
+[ simnibs ] INFO: Simulating electrode pair 2103 - 2104
+[ simnibs ] INFO: Using solver options: hypre
+[ simnibs ] INFO: Estimated current calibration error: 6.6%
+Pair 2 percentiles [0.00394303 0.05798242 0.17617608 0.23631555 2.61547013] elapsed 373.10761976242065
+TI GM percentiles (V/m) [0.03081949 0.08680078 0.20109619 0.28588541 0.31329122 0.42616211
+ 0.59614534]
+tACS GM percentiles (V/m) [0.00768711 0.04513484 0.15616391 0.23278129 0.26113998 0.3163657
+ 0.52489974]
+Finished in 374.6 s.
+Cross-checks using raw untruncated FEM values
+coronal
+example ti range 0.0341 0.3063 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [0.003, 0.0, 0.0, 0.0, 0.0]
+example ac range 0.0625 0.6589 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [0.748, 0.181, 0.119, 0.097, 0.074]
+frontal ti range 0.0549 1.387 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [8.335, 3.509, 1.9, 0.494, 0.325]
+frontal ac range 0.0621 0.8123 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [0.38, 0.255, 0.197, 0.156, 0.118]
+axial
+example ti range 0.0236 0.421 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [0.211, 0.049, 0.025, 0.0, 0.0]
+example ac range 0.0254 0.4281 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [0.429, 0.095, 0.025, 0.0, 0.0]
+frontal ti range 0.025 0.6187 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [9.192, 4.347, 2.882, 1.593, 0.657]
+frontal ac range 0.0045 0.3776 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [0.945, 0.001, 0.0, 0.0, 0.0]
+sagittal
+example ti range 0.0302 0.3854 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [0.07, 0.0, 0.0, 0.0, 0.0]
+example ac range 0.0397 0.4575 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [0.133, 0.012, 0.0, 0.0, 0.0]
+frontal ti range 0.0184 0.7294 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [4.319, 1.789, 0.873, 0.087, 0.024]
+frontal ac range 0.0022 0.479 V/m, % area above 0.30/0.36/0.40/0.45/0.50: [0.165, 0.007, 0.002, 0.0, 0.0]

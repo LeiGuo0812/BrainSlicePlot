@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brainsliceplot"
+version = "1.0.0"
+description = "Reproducible orthogonal brain slices from ROI tables, NIfTI images and finite-element electric fields"
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["neuroimaging", "brain", "SimNIBS", "NIfTI", "brainnetome", "FEM"]
+dependencies = [
+    "numpy>=1.26,<2.5",
+    "matplotlib>=3.8,<4",
+    "numba>=0.61",
+    "scipy>=1.12",
+    "nibabel>=5.2",
+    "shapely>=2.0",
+    "pillow>=10",
+]
+
+[project.optional-dependencies]
+mesh = ["pyvista>=0.46,<0.51", "vtk>=9.3.1", "meshio>=5.3.5,<6"]
+test = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/LeiGuo0812/BrainSlicePlot"
+Issues = "https://github.com/LeiGuo0812/BrainSlicePlot/issues"
+
+[project.scripts]
+brainsliceplot = "brainsliceplot.scripts.brainsliceplot:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["brainsliceplot", "brainsliceplot.scripts", "brainsliceplot.scripts.fs"]
+namespaces = false
+
+[tool.setuptools.package-data]
+brainsliceplot = [
+    "SKILL.md", "agents/*.yaml", "assets/*", "assets/demo/*", "references/*",
+    "scripts/requirements*.txt",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,25 @@
+{
+  "kind": "roi",
+  "atlas": "@bn246",
+  "tissue": "@tissue",
+  "scope": "gm",
+  "rows": [
+    {
+      "label": "TI",
+      "path": "TI_MNI.nii.gz"
+    }
+  ],
+  "unit": "V/m",
+  "xyz": [
+    -10,
+    18,
+    -19
+  ],
+  "palette": "rocket",
+  "target": {
+    "labels": [
+      49
+    ],
+    "name": "Left A13"
+  }
+}

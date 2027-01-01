@@ -1,0 +1,47 @@
+{
+  "kind": "volume",
+  "xyz": [
+    -10,
+    18,
+    -19
+  ],
+  "unit": "V/m",
+  "vmax": 0.45,
+  "rows": [
+    {
+      "label": "TI",
+      "path": "ti.nii.gz"
+    },
+    {
+      "label": "tACS",
+      "path": "ac.nii.gz"
+    }
+  ],
+  "tissue": "tissues.nii.gz",
+  "tags": [
+    1,
+    2
+  ],
+  "atlas": "labels.nii.gz",
+  "boundary": "custom",
+  "custom": {
+    "path": "mask.nii.gz",
+    "threshold": 0.5,
+    "name": "Study mask"
+  },
+  "target": {
+    "path": "target.nii.gz",
+    "name": "Target"
+  },
+  "style": "smooth",
+  "palette": "mako",
+  "layout": {
+    "planes": [
+      "coronal",
+      "axial",
+      "sagittal"
+    ],
+    "orientation": "reference",
+    "scale": "shared"
+  }
+}

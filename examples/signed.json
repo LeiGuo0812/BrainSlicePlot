@@ -1,0 +1,33 @@
+{
+  "kind": "roi",
+  "atlas": "@bn246",
+  "tissue": "@tissue",
+  "table": "results.tsv",
+  "columns": [
+    "t_value"
+  ],
+  "unit": "t",
+  "palette": "balance",
+  "vmax": 4,
+  "xyz": [
+    -10,
+    18,
+    -19
+  ],
+  "target": {
+    "labels": [
+      49
+    ],
+    "name": "Left A13",
+    "color": "#04D6D6",
+    "show": true
+  },
+  "boundary": "atlas",
+  "line": {
+    "color": "#F7F7F4",
+    "width": 0.35,
+    "alpha": 0.28
+  },
+  "title": "Signed ROI values",
+  "note": "Synthetic data   ·   IDs 49, 50 and 51 only"
+}

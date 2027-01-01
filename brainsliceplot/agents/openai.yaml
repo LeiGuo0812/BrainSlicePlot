@@ -1,0 +1,4 @@
+interface:
+  display_name: "BrainSlicePlot"
+  short_description: "绘制脑区、体素和有限元电场切片，保留配色、边界与复现参数"
+  default_prompt: "用 $brainsliceplot 检查我的数据，绘制带靶区高亮的三正交脑切片，并导出图和复现配置。"

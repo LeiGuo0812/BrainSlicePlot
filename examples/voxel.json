@@ -1,0 +1,8 @@
+{
+  "kind": "demo",
+  "montage": "frontal",
+  "style": "voxel",
+  "palette": "dab",
+  "boundary": "atlas",
+  "vmax": 0.45
+}
