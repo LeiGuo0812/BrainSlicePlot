@@ -1,0 +1,56 @@
+name: Publish BrainSlicePlot v1.1.0
+"on":
+  push:
+    branches: ["release/v1.1.0"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'LeiGuo0812/BrainSlicePlot' && github.ref == 'refs/heads/release/v1.1.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Publish the tested main commit as v1.1.0
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          target=b57cb6f80d7db11a3a0bd5998448fe5f431f7a5a
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')" = "$target"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v1.1.0" --jq '[.[] | select(.ref == "refs/tags/v1.1.0")] | length')" = "0"
+
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## Ink black · 墨黑配色
+
+          Use `--palette ink` or set `"palette": "ink"` in a project file. Ink black retains the off-white base and darkens through neutral gray to pure black. The default palettes remain Amber red for fields and Rocket for ROI maps.
+
+          新增墨黑配色，保留原来的灰白底色，最高值为纯黑。中英文 README 新增有限元、体素、连续插值、BN246 分区均值和 12 层轴位图的示例及复现命令。
+
+          [中文说明](https://github.com/LeiGuo0812/BrainSlicePlot/blob/v1.1.0/README.zh-CN.md#ink-black) · [English guide](https://github.com/LeiGuo0812/BrainSlicePlot/blob/v1.1.0/README.md#ink-black) · [Source ZIP](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/tags/v1.1.0.zip)
+
+          ### Examples
+
+          In the installed project, run these commands from the repository root.
+
+          ```bash
+          python -m brainsliceplot --project examples/ink-fem.json --out figures/ink-fem
+          python -m brainsliceplot --project examples/ink-roi.json --out figures/ink-roi --formats png html
+          ```
+
+          | TI and tACS fields | BN246 ROI means |
+          | --- | --- |
+          | ![Finite elements](https://raw.githubusercontent.com/LeiGuo0812/BrainSlicePlot/v1.1.0/docs/ink-fem.png) | ![BN246](https://raw.githubusercontent.com/LeiGuo0812/BrainSlicePlot/v1.1.0/docs/ink-roi.png) |
+
+          All 26 tests passed on Linux with Python 3.12 for both the source checkout and the installed wheel.
+
+          [Changes since v1.0.0](https://github.com/LeiGuo0812/BrainSlicePlot/compare/v1.0.0...v1.1.0)
+          NOTES
+
+          gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name=v1.1.0 -f target_commitish="$target" \
+            -f name="BrainSlicePlot v1.1.0 · Ink black" \
+            -f body="$(cat "$RUNNER_TEMP/notes.md")" \
+            -f make_latest=true --jq '.html_url'
