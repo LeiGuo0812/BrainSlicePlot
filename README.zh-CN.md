@@ -9,9 +9,9 @@
 <a id="palettes"></a>
 <a id="ink-black"></a>
 
-[![五种配色的 TI 有限元切片。上排为猕猴，下排为人脑。从左到右为 Amber red、DAB brown、Mako、Rocket 和 Ink black](docs/palettes-fem.png)](docs/palettes-fem.png)
+[![TI 有限元矢状切片。上排为猕猴（X = −4.25 mm），下排为人脑（X = −10 mm）。从左到右为 Amber red、DAB brown、Mako、Rocket 和 Ink black](docs/palettes-fem.png)](docs/palettes-fem.png)
 
-**上排为猕猴，下排为人脑。** 每排展示同一冠状切面上的时间干涉刺激（TI）电场，色标范围标在左侧。青线分别勾勒左侧 13m 和左侧 A13。
+**上排为猕猴，下排为人脑。** 每排用同一矢状切面和色标范围展示时间干涉刺激（TI）电场。后部（P）场强较低，前部（A）场强较高。青线标出猕猴左侧 13m 和人脑左侧 A13。
 
 五列的 `--palette` 参数依次为 `warm`（电场默认）、`dab`、`mako`、`rocket`（ROI 默认）和 `ink`。
 
@@ -42,7 +42,7 @@ python -m brainsliceplot --project examples/macaque-roi.json --out figures/macaq
 python -m brainsliceplot --project examples/means.json --out figures/human-regions
 ```
 
-[![五种配色的 TI 脑区均值。上排为猕猴 CHARM 6，下排为人脑 BN246](docs/palettes-roi.png)](docs/palettes-roi.png)
+[![同一组矢状切面上的 TI 脑区均值。上排为猕猴 CHARM 6，下排为人脑 BN246](docs/palettes-roi.png)](docs/palettes-roi.png)
 
 脑区颜色取决于整个三维分区内的体素均值，移动切面只改变可见轮廓。示例合并灰质和白质。仅统计灰质时将 `scope` 设为 `gm`。
 
