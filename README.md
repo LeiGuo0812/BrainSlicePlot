@@ -1,8 +1,8 @@
 # BrainSlicePlot
 
-[简体中文](README.zh-CN.md) · [Ink black](#ink-black) · [Example gallery](#gallery) · [Project files](examples) · [Agent skill](brainsliceplot/SKILL.md) · [Data credits](NOTICE.md)
+[简体中文](README.zh-CN.md) · [Macaque](#macaque) · [Ink black](#ink-black) · [Example gallery](#gallery) · [Project files](examples) · [Agent skill](brainsliceplot/SKILL.md) · [Data credits](NOTICE.md)
 
-Draw orthogonal brain sections from ROI tables, 3D NIfTI maps, or tetrahedral electric fields. BrainSlicePlot keeps the same section coordinates, scale limits, target outlines and typography across conditions. Every export includes a configuration you can run again.
+Draw orthogonal human and macaque brain sections from ROI tables, 3D NIfTI maps, or tetrahedral electric fields. BrainSlicePlot keeps the same section coordinates, scale limits, target outlines and typography across conditions. Every export includes a configuration you can run again.
 
 ![SimNIBS MNI152 frontal montage. TI above, in-phase tACS below. Cyan outlines mark the gray-matter portion of left A13.](docs/fem.png)
 
@@ -10,7 +10,7 @@ Draw orthogonal brain sections from ROI tables, 3D NIfTI maps, or tetrahedral el
 
 ## First figure
 
-Clone this repository or download and unpack its [source archive](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/heads/main.zip). Run the commands below from the project root. Python 3.12 is recommended. The built-in examples run on a CPU without a SimNIBS installation.
+Download the [v1.2.0 source ZIP](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/tags/v1.2.0.zip) and unpack it, or clone the repository. Run the commands below from the project root. Python 3.12 is recommended. The built-in examples run on a CPU without a SimNIBS installation.
 
 ```bash
 git clone https://github.com/LeiGuo0812/BrainSlicePlot.git
@@ -33,7 +33,39 @@ python3.12 -m venv .venv
 .venv/bin/python -m brainsliceplot --project examples/fem.json --out figures/fem
 ```
 
-Open `figures/fem.png` or `figures/fem.pdf`. The examples below use `python` for the virtual environment's interpreter. You can substitute the full path shown above. Install `python -m pip install ".[mesh]"` to read a new tetrahedral mesh. The cached FEM example works with the base install.
+Open `figures/fem.png` or `figures/fem.pdf`. The examples below use `python` for the virtual environment's interpreter. You can substitute the full path shown above. Install `python -m pip install ".[mesh]"` to read a new tetrahedral mesh. The cached human FEM example works with the base install.
+
+## Macaque
+
+**New in v1.2.0** · [Offline gallery](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html) · [Model and atlas notes](brainsliceplot/references/macaque.md)
+
+![Macaque TI and tACS fields in three planes with left area 13m outlined in cyan](docs/macaque-fem.png)
+
+The full three-dimensional macaque example uses the symmetric NMT v2.0 template. The planes intersect left 13m at RAS (−8.25, +30.875, +17.125) mm. A simplified head model supplies illustrative fields. The shared upper limit is 0.60 V/m for fields and 0.50 V/m for regional means. Scale bars measure 10 mm.
+
+```bash
+python -m pip install ".[mesh]"
+python -m brainsliceplot --demo macaque --out figures/macaque
+python -m brainsliceplot --demo macaque-volume --out figures/voxel
+python -m brainsliceplot --demo macaque --style smooth --palette ink --boundary atlas --out figures/ink
+python -m brainsliceplot --demo macaque-roi --formats png pdf html --out figures/regions
+python examples/macaque_gallery.py --out figures/BrainSlicePlot_Macaque.html
+```
+
+| [Voxel grid, 0.5 mm](examples/macaque-volume.json) | [Continuous interpolation, atlas borders](docs/macaque-smooth.png) |
+|---|---|
+| [![Voxel-centre samples](docs/macaque-volume.png)](docs/macaque-volume.png) | [![Ink black](docs/macaque-smooth.png)](docs/macaque-smooth.png) |
+
+[![CHARM 6 regional means with pale outlines](docs/macaque-roi.png)](docs/macaque-roi.png)
+
+- [The mesh project](examples/macaque-fem.json) requires PyVista. [Volume](examples/macaque-volume.json), [ROI](examples/macaque-roi.json) and [signed table](examples/macaque-table.json) examples run with base dependencies. The table has four synthetic values. Use `--demo macaque-roi-gm` for means within gray matter.
+- `@charm6` preserves 134 bilateral labels. In `@charm6-lr`, add 1000 for left or 2000 for right to the original ID. Area 13m is 32 bilaterally or 1032 and 2032 separately. See the [268-row lookup](brainsliceplot/assets/macaque/charm6.tsv). Unassigned tissue is light gray.
+- Set `"species": "macaque"` for your own [mesh](examples/templates/macaque-mesh.json) or [volume](examples/templates/macaque-volume.json). Replace all paths, tissue tags, label IDs and RAS coordinates. Use aligned individual data. Selecting species never registers or rescales a subject. In NMT space, `@nmt-tissue` is the template segmentation. `@macaque-tissue` is the example mesh sampled at voxel centres. Both use WM 1 and GM 2.
+
+```bash
+python -m brainsliceplot --demo macaque-volume --target-id 2032 --xyz 8.25 30.875 17.125 --out figures/right
+python -m brainsliceplot --demo macaque-roi --planes axial --cuts 5 9 13 17 21 25 29 33 --grid-cols 4 --no-target --out figures/sheet
+```
 
 ## Ink black
 
@@ -139,11 +171,11 @@ python -m brainsliceplot --project figures/roi.resolved.json --verify figures/ro
 
 `.resolved.json` stores effective settings. `.record.json` records input and renderer hashes, software versions, scale limits, target visibility and warnings. The check compares input and renderer hashes. It does not validate registration or enforce identical fonts. Move the original data with your project, preserving relative paths. ROI runs also export `.roi.csv`. Choose a fresh output name or explicitly use `--force` to replace previous outputs.
 
-For strict replay of a v1.0.0 record, use the [v1.0.0 source](https://github.com/LeiGuo0812/BrainSlicePlot/tree/v1.0.0). The renderer and palette file hashes changed in v1.1.0. Existing project JSON files still work.
+For strict replay, use the same version that generated the record, for example [v1.1.0](https://github.com/LeiGuo0812/BrainSlicePlot/tree/v1.1.0). Existing project JSON files still work.
 
 ## Use as a skill
 
-The self-contained [brainsliceplot](brainsliceplot) directory contains the skill manifest, scripts, reference material and built-in assets. Use this directory as the skill root. In an agent that supports repository skills, copy it to `.agents/skills/brainsliceplot` in the target project. Install the Python dependencies in the interpreter the agent uses. The two full-volume examples live separately under `examples/data`.
+The self-contained [brainsliceplot](brainsliceplot) directory contains the skill manifest, scripts, reference material and built-in assets. Use this directory as the skill root. In an agent that supports repository skills, copy it to `.agents/skills/brainsliceplot` in the target project. Install the Python dependencies in the interpreter the agent uses. Macaque assets are in `assets/macaque`. The two human volume examples live separately under `examples/data`.
 
 > Use $brainsliceplot to map the score column of my BN246 table. Highlight label 49 in cyan, use Rocket with light parcel borders, and save a PNG, PDF and replay configuration.
 
@@ -158,4 +190,4 @@ For the exact direct dependencies used for the reference figures on Linux with P
 
 ## Credits and terms
 
-See [NOTICE.md](NOTICE.md) for the SimNIBS, Brainnetome and coloristr sources, attribution and reuse conditions. The supplied data and figures have non-commercial terms. [Simulation details and quality checks](brainsliceplot/references/simulation_QC.txt) accompany the examples.
+See [NOTICE.md](NOTICE.md) for the NMT, CHARM, SimNIBS, Brainnetome and coloristr sources, attribution and reuse conditions. The human example data and figures have non-commercial terms. [Simulation details and quality checks](brainsliceplot/references/simulation_QC.txt) accompany the examples.

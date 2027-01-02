@@ -6,19 +6,20 @@ import os
 import numpy as np
 from matplotlib.colors import to_rgb
 from .colors import ROOT, PALETTES
-from . import regions, readers
+from . import regions, readers, macaque
 from .lines import setup_overlay, verify_overlap
 from .geometry import NAMES
 
 ASSETS = {
+    **macaque.ASSETS,
     "@bn246": "BN_Atlas_246_1mm.nii.gz",
     "@tissue": "MNI152_tissue_1mm.nii.gz",
     "@means": "demo/means.csv",
 }
 PLANES = [x.lower() for x in NAMES]
-EXAMPLES = {"field", "example", "roi", "roi-gm"}
+EXAMPLES = {"field", "example", "roi", "roi-gm", *macaque.EXAMPLES}
 TOP = set(
-    "kind rows xyz unit title caption note palette style boundary target line layout tags tissue mask mesh tag_field atlas table columns custom scope id_column vmax voxel_mm exact dpi formats montage".split()
+    "species kind rows xyz unit title caption note palette style boundary target line layout tags tissue mask mesh tag_field atlas table columns custom scope id_column vmax voxel_mm exact dpi formats montage".split()
 )
 LINE = {
     "tissue": ("#514b46", 0.37, 0.64),
@@ -90,8 +91,18 @@ def ids(xs):
         raise ValueError("Label IDs must be a list of distinct positive integers.")
 
 
-def demo(name):
+def demo(name, species=None):
     choose(name, EXAMPLES, "demo")
+    if species == "macaque":
+        name = {"field": "macaque", "roi": "macaque-roi", "roi-gm": "macaque-roi-gm"}.get(
+            name, name
+        )
+        if name == "example":
+            raise ValueError("This second montage is human only. Choose --demo macaque.")
+    if name in macaque.EXAMPLES:
+        if species == "human":
+            raise ValueError("A macaque demo cannot use --species human.")
+        return macaque.example(name)
     if name in ("field", "example"):
         return {"kind": "demo", "montage": "frontal" if name == "field" else "example"}
     gm = name == "roi-gm"
@@ -146,7 +157,7 @@ def normalize(config):
         raise ValueError("A tissue image or mask is required. Zero is a valid measurement.")
     if parcel:
         if "atlas" not in c:
-            raise ValueError("Specify an integer atlas path or @bn246.")
+            raise ValueError("Specify an integer atlas path, @bn246, @charm6 or @charm6-lr.")
         if ("rows" in c) == ("table" in c):
             raise ValueError("Specify an ROI table OR rows of aligned scalar volumes.")
         choose(c.setdefault("scope", "all"), ("all", "gm", "wm"), "scope")
@@ -187,7 +198,11 @@ def normalize(config):
             or not all(type(y) in (float, int) and np.isfinite(y) for y in x)
         ):
             raise ValueError("xyz needs three finite RAS world coordinates in mm.")
-    c.setdefault("unit", "a.u.")
+    fields = {
+        r.get("mesh", c.get("mesh")) if kind == "mesh" else r.get("path") for r in c.get("rows", [])
+    }
+    bundled_fields = fields & {"@macaque-ti", "@macaque-tacs", "@macaque-mesh"}
+    c.setdefault("unit", "V/m" if bundled_fields else "a.u.")
     text(c["unit"], "unit")
     c.setdefault(
         "title",
@@ -200,7 +215,6 @@ def normalize(config):
     for k in ("title", "caption", "note"):
         if not isinstance(c[k], str):
             raise ValueError(k + " must be text.")
-    real(c.setdefault("voxel_mm", 1), "voxel_mm")
     if c.get("vmax") is not None:
         real(c["vmax"], "vmax")
     if type(c.setdefault("exact", False)) != bool:
@@ -240,7 +254,10 @@ def normalize(config):
     if bound in ("atlas", "shared") and not (cached or "atlas" in c):
         raise ValueError("Atlas boundaries need an atlas.")
     if bound == "custom" and "custom" not in c and not cached:
-        raise ValueError("Set the custom boundary path.")
+        if bundled_fields:
+            c["custom"] = {"path": "@macaque-ti", "threshold": 0.25, "name": "TI ≥ 0.25 V/m"}
+        else:
+            raise ValueError("Set the custom boundary path.")
     line = c.setdefault("line", {})
     options(line, ["color", "width", "alpha"], "line")
     color, lw, alpha = LIGHT if parcel else LINE[bound]
@@ -286,6 +303,8 @@ def normalize(config):
             )
             if "labels" in q:
                 default_name = "ROI " + ", ".join("#" + str(v) for v in q["labels"])
+                if "path" not in q:
+                    default_name = macaque.target_name(c.get("atlas"), q["labels"]) or default_name
             q.setdefault("name", default_name)
         elif key in c:
             if isinstance(c[key], str):
@@ -305,6 +324,29 @@ def normalize(config):
             if "labels" in q or "path" not in q:
                 raise ValueError("A threshold needs a path and excludes labels.")
             real(q["threshold"], "threshold", lo=-np.inf, allow_zero=True)
+    # Resolve species after processing nested paths, including custom masks and targets.
+    # Never apply a standard-space transform or silently attach an atlas to a subject.
+    refs = {text(obj[key], key) for obj, key in path_items(c)} & ASSETS.keys()
+    monkey = refs & macaque.ASSETS.keys()
+    human = refs - monkey
+    species = choose(
+        c.setdefault("species", "macaque" if monkey else "human"), ("human", "macaque"), "species"
+    )
+    if (species == "human" and monkey) or (species == "macaque" and (human or cached)):
+        raise ValueError("Incompatible species and built-in data. Do not mix MNI152 and NMT.")
+    if c.get("tissue") in ("@nmt-tissue", "@macaque-tissue") and c["tags"] != [1, 2]:
+        raise ValueError("The bundled macaque tissues use [1, 2] for WM and GM.")
+    if bundled_fields:
+        if c["unit"] != "V/m":
+            raise ValueError("Macaque example fields use V/m.")
+        if "@macaque-mesh" in bundled_fields and c["tags"] != [1, 2]:
+            raise ValueError("The bundled macaque mesh uses [1, 2] for WM and GM.")
+        if (
+            bundled_fields & {"@macaque-ti", "@macaque-tacs"}
+            and c.get("tissue") != "@macaque-tissue"
+        ):
+            raise ValueError("Use @macaque-tissue with the bundled macaque volumes.")
+    real(c.setdefault("voxel_mm", 0.5 if species == "macaque" else 1), "voxel_mm")
     opt = c.setdefault("layout", {})
     options(opt, LAYOUT, "layout")
     for k, v in LAYOUT.items():
@@ -393,8 +435,12 @@ def prepare(c, base):
         "boundaries": {},
         "messages": [],
     }
-    for key in ("style", "voxel_mm", "exact", "boundary", "tags"):
+    for key in ("species", "style", "voxel_mm", "exact", "boundary", "tags"):
         d[key] = c[key]
+    if any(name in macaque.ASSETS for name in inputs):
+        d["space"] = "NMT v2.0 symmetric"
+    if any(name.startswith("@macaque-") for name in inputs):
+        d["messages"].append("Illustrative FEM on a simplified macaque head model.")
     k = c["kind"]
     if k == "demo":
         d["montage"] = c["montage"]

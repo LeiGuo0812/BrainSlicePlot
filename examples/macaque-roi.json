@@ -1,0 +1,38 @@
+{
+  "species": "macaque",
+  "kind": "roi",
+  "atlas": "@charm6-lr",
+  "xyz": [
+    -8.25,
+    30.875,
+    17.125
+  ],
+  "unit": "V/m",
+  "vmax": 0.5,
+  "style": "parcel",
+  "boundary": "atlas",
+  "target": {
+    "labels": [
+      1032
+    ]
+  },
+  "title": "CHARM 6   /   Regional means",
+  "caption": "Macaque   ·   NMT v2.0 symmetric   ·   CHARM 6",
+  "note": "Illustrative FEM   ·   3D means   ·   GM + WM",
+  "layout": {
+    "bar_mm": 10
+  },
+  "tissue": "@macaque-tissue",
+  "rows": [
+    {
+      "label": "TI",
+      "path": "@macaque-ti"
+    },
+    {
+      "label": "tACS",
+      "path": "@macaque-tacs"
+    }
+  ],
+  "scope": "all",
+  "palette": "rocket"
+}

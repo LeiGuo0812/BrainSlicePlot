@@ -15,7 +15,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 
 def read(path):
@@ -103,10 +103,14 @@ def copy_runtime(dest):
 
 
 def parser():
+    if __package__:
+        from .fs.macaque import EXAMPLES
+    else:
+        from fs.macaque import EXAMPLES
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--version", action="version", version="BrainSlicePlot " + VERSION)
     g = p.add_mutually_exclusive_group(required=True)
-    g.add_argument("--demo", choices=["field", "example", "roi", "roi-gm"])
+    g.add_argument("--demo", choices=["field", "example", "roi", "roi-gm", *EXAMPLES])
     g.add_argument("--project", type=Path)
     g.add_argument("--inspect", type=Path)
     g.add_argument(
@@ -126,6 +130,11 @@ def parser():
     p.add_argument(
         "--dry-run", action="store_true", help="Check inputs and compute limits without rendering."
     )
+    p.add_argument(
+        "--species", choices=["human", "macaque"], help="Display defaults only. No registration."
+    )
+    p.add_argument("--voxel-mm", type=float, help="Sampling pitch in mm.")
+    p.add_argument("--bar-mm", type=float, help="Physical scale bar length in mm.")
     p.add_argument("--style", choices=["parcel", "fem", "smooth", "voxel"])
     p.add_argument("--boundary", choices=["none", "tissue", "atlas", "shared", "custom"])
     p.add_argument("--palette", choices=[*read(ROOT / "assets" / "palettes.json"), "balance"])
@@ -145,6 +154,10 @@ def parser():
     p.add_argument("--line-width", type=float)
     p.add_argument("--line-alpha", type=float)
     p.add_argument("--target-color")
+    p.add_argument(
+        "--target-id", type=int, nargs="+", help="Replace the target with atlas label IDs."
+    )
+    p.add_argument("--target-name", help="Legend text for the selected target.")
     p.add_argument("--target", action=argparse.BooleanOptionalAction)
     return p
 
@@ -213,11 +226,35 @@ def run(args):
         src = read(args.project)
         base = args.project.resolve().parent
     else:
-        src = demo(args.demo)
+        src = demo(args.demo, args.species)
         base = Path.cwd()
     if not isinstance(src, dict):
         raise ValueError("Supply one JSON project object.")
-    for k in ("style", "palette", "boundary", "xyz", "dpi", "formats", "vmax", "exact"):
+    if args.target_id:
+        prior = src.get("target", {})
+        src["target"] = {
+            **{k: prior[k] for k in ("width", "halo", "color", "outline") if k in prior},
+            "labels": args.target_id,
+            "show": True,
+        }
+        if args.demo and src.get("kind") != "roi":
+            src["title"] = "Orthogonal sections"
+    if (args.target_id or args.xyz) and src.get(
+        "title"
+    ) == "Orthogonal sections through left area 13m":
+        src["title"] = "Orthogonal sections"
+    for k in (
+        "species",
+        "voxel_mm",
+        "style",
+        "palette",
+        "boundary",
+        "xyz",
+        "dpi",
+        "formats",
+        "vmax",
+        "exact",
+    ):
         if getattr(args, k) is not None:
             src[k] = getattr(args, k)
     for dest, pairs in [
@@ -229,9 +266,10 @@ def run(args):
                 "cuts": "cuts",
                 "sheet_row": "sheet_row",
                 "grid_cols": "grid_cols",
+                "bar_mm": "bar_mm",
             },
         ),
-        ("target", {"color": "target_color", "show": "target"}),
+        ("target", {"color": "target_color", "show": "target", "name": "target_name"}),
         ("line", {"color": "line_color", "alpha": "line_alpha", "width": "line_width"}),
     ]:
         for k, flag in pairs.items():
@@ -240,7 +278,7 @@ def run(args):
                 src.setdefault(dest, {})[k] = val
     c = normalize(src)
     d, inputs = prepare(c, base)
-    d["density"] = 11
+    d["density"] = 20 if c["species"] == "macaque" else 11
     if not args.out and not args.dry_run:
         raise ValueError("Specify --out with an output stem.")
     out = (args.out or Path("check")).resolve()
@@ -284,6 +322,9 @@ def run(args):
         packages=versions,
         inputs=hashes,
         renderer=files,
+        species=c["species"],
+        space=d.get("space"),
+        voxel_mm=c["voxel_mm"],
         rows=d["rows"],
         xyz_mm=c["xyz"],
         unit=c["unit"],

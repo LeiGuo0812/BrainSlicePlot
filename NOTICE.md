@@ -4,6 +4,18 @@ This project contains several independently sourced materials. Their terms are s
 
 本项目的程序、示例数据和调色板来源不同。下列许可分别适用于对应材料。本版本没有为 BrainSlicePlot 原创代码另行指定开源许可证。
 
+## Macaque · symmetric NMT v2.0 and CHARM level 6
+
+The bundled macaque labels and anatomy come from [TemplateFlow NMT31Sym](https://github.com/templateflow/tpl-NMT31Sym/tree/cee129d0220a19820a49be04296e4a06d1367fe9), res-2, 0.5 mm. TemplateFlow distributes NMT and CHARM under [CC0 1.0](brainsliceplot/references/NMT_LICENSE.txt). The D99 label volume is excluded.
+
+- Cite [Jung et al., 2021](https://doi.org/10.1016/j.neuroimage.2021.117997), [Seidlitz et al., 2018](https://doi.org/10.1016/j.neuroimage.2017.04.063) and [Reveley et al., 2017](https://doi.org/10.1093/cercor/bhw248).
+- `charm6.nii.gz` retains the original bilateral labels. `charm6-lr.nii.gz` separates left and right in world coordinates by adding 1000 and 2000 respectively to positive labels. The lookup contains only labels present in the image. `nmt-tissue.nii.gz` maps original code 4 to white matter (1) and 2 and 3 to gray matter (2), leaving other tissue outside the plotted support.
+- BrainSlicePlot's new example fields are solutions from a simplified model with synthetic extracerebral layers and virtual electrode patches. The model is for testing visualization. The reference illustration supplied no mesh, placement data or numerical field values. See [the model notes](brainsliceplot/references/macaque.md). The reference image itself is not redistributed.
+- Each virtual pair used equal and opposite surface currents. A linear tetrahedral solve used piecewise isotropic conductivities of 0.126, 0.275, 1.654, 0.01 and 0.465 S/m for WM, GM, fluid, skull and scalp respectively. Virtual outer layers used thresholds of 1.75, 3.75 and 6.5 mm on the Gaussian-smoothed distance to the segmented brain. The mesh was generated with iso2mesh's CGAL utility. The example fields correspond to 0.25 mA per pair after linear scaling. They are not a validated dose estimate or an experimental protocol.
+- The retained mesh has 52,154 points and 247,457 brain tetrahedra. The two NIfTI maps sample the element containing each voxel centre. The corresponding `model-tissue.nii.gz` distinguishes outside voxels from genuine zeros. TI represents the maximum amplitude of envelope modulation over directions, and tACS represents the magnitude of the in-phase vector sum. Values in the example table of signed scores are synthetic.
+
+猕猴示例使用 NMT 群体模板、CHARM 皮层图谱和单独计算的简化电场，不代表参考图片中的原始实验结果。详见[猕猴用法与示例说明](brainsliceplot/references/macaque.md)。以下人脑示例的来源与条款仅适用于对应数据。
+
 ## SimNIBS MNI152
 
 The [SimNIBS example dataset](https://simnibs.github.io/simnibs/build/html/dataset.html) is credited to A. Thielscher (2024). See `readme.txt` in the [v4.1 dataset archive](https://github.com/simnibs/example-dataset/releases/download/v4.1/simnibs4_examples.zip). The dataset and derived example materials here are distributed for non-commercial use under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Cite the following work when publishing results using the examples.

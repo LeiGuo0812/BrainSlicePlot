@@ -1,0 +1,24 @@
+{
+  "species": "macaque",
+  "kind": "roi",
+  "atlas": "@charm6-lr",
+  "tissue": "@nmt-tissue",
+  "table": "macaque-scores.tsv",
+  "columns": [
+    "score"
+  ],
+  "unit": "a.u.",
+  "palette": "balance",
+  "vmax": 2,
+  "title": "Macaque   /   Example scores",
+  "caption": "NMT v2.0 symmetric   ·   CHARM 6",
+  "note": "Synthetic scores   ·   Missing parcels in gray",
+  "target": {
+    "labels": [
+      1032
+    ]
+  },
+  "layout": {
+    "bar_mm": 10
+  }
+}

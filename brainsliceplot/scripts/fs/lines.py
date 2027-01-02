@@ -123,6 +123,20 @@ def setup_overlay(d, role, info):
         x, y = grid(d[f"box{j}"], spacing, 2 * spacing, origin)
         mat = plane_matrix(f.affine, d["xyz"], j)
         m = labels_at(a, mat, x, y)
+        if role == "roi" and d.get("species") == "macaque":
+            # Keep the filled target on this plane so the visible footprint can be
+            # outlined continuously where the cortical atlas meets the pial surface.
+            import shapely as sh
+            from .contours import polygons
+
+            geom = polygons(m.T, not d["exact"])
+            if geom:
+                origin2 = np.array([x[0], y[0]]) - spacing / 2
+                rings = [
+                    sh.LinearRing(np.asarray(r).reshape(-1, 2) * (spacing / 20) + origin2)
+                    for r in geom["paths"][1]
+                ]
+                d["target_area", j] = sh.build_area(sh.MultiLineString(rings))
         # Keep labels outside this head from being shown. This does not register an atlas.
         seg, pairs = edges(m, x, y)
         if role == "atlas":
@@ -183,6 +197,17 @@ def verify_overlap(d, role):
         for key in keys:
             p = d[key + str(j)]
             if not len(p):
+                continue
+            if role == "roi" and ("target_area", j) in d:
+                overlap = sh.intersection(d.pop(("target_area", j)), clip, grid_size=1e-6)
+                outlines = [
+                    np.asarray(ring.coords)
+                    for part in sh.get_parts(overlap)
+                    if part.geom_type == "Polygon" and not part.is_empty
+                    for ring in (part.exterior, *part.interiors)
+                ]
+                d[key + str(j)] = pack(outlines)
+                found += len(outlines)
                 continue
             paths = [q[:-1] for q in np.split(p, np.where(np.isnan(p[:, 0]))[0] + 1) if len(q) > 2]
             cropped = sh.line_merge(

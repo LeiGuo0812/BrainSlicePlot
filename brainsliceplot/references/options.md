@@ -4,7 +4,12 @@
 
 ## 可运行示例
 
+猕猴用法、图谱编号和体素数据见[猴脑设置](macaque.md)。`--species macaque` 选择猕猴显示参数，`--voxel-mm` 与 `--bar-mm` 分别指定采样间距和比例尺长度。用 `--target-id` 选择一个或多个分区编号，可用 `--target-name` 自定义图例。
+
 ```bash
+python scripts/brainsliceplot.py --demo macaque --style fem --palette warm --out figures/macaque
+python scripts/brainsliceplot.py --demo macaque-volume --style smooth --palette ink --out figures/macaque-smooth
+python scripts/brainsliceplot.py --demo macaque-roi --palette rocket --out figures/macaque-roi
 python scripts/brainsliceplot.py --demo field --style fem --palette warm --boundary tissue --out figures/fem
 python scripts/brainsliceplot.py --demo example --style voxel --boundary shared --palette dab --out figures/vox
 python scripts/brainsliceplot.py --demo field --style smooth --boundary atlas --palette mako --out figures/smooth
@@ -54,7 +59,7 @@ mesh 支持 Gmsh .msh、非结构 .vtu / .vtk 或 .npz（points、从 0 开始�
 
 ## 外观和导出
 
-- `style` 可用 fem（四面体交面常数）、voxel（近邻方格）、smooth（分组织插值）。volume 不支持 fem。mesh 的 voxel 从同组织体积加权节点场采样，smooth 做截面重心插值。volume 的 smooth 做同组织三线性插值。roi 用 parcel（默认）或 voxel（保留标签阶梯），颜色始终按每区一个数值。设置 `exact:true` 关闭适用轮廓圆整。取样间距 `voxel_mm` 默认 1，固定缓存例外。
+- `style` 可用 fem（四面体交面常数）、voxel（近邻方格）、smooth（分组织插值）。volume 不支持 fem。mesh 的 voxel 从同组织体积加权节点场采样，smooth 做截面重心插值。volume 的 smooth 做同组织三线性插值。roi 用 parcel（默认）或 voxel（保留标签阶梯），颜色始终按每区一个数值。设置 `exact:true` 关闭适用轮廓圆整。取样间距 `voxel_mm` 人脑默认 1 mm，猕猴默认 0.5 mm，固定缓存例外。
 - `palette` 可用 warm（Amber red）、dab（DAB brown）、mako、rocket、ink（Ink black）。五套配色的 0–10.8% 均从 #F4F4F3 到 #F0EFE9。ink 随后逐渐变为中性灰，在上限达到纯黑 #000000。电场默认 warm，ROI 默认 rocket。带负号的数据用 balance，范围为 [−vmax,+vmax]，零为灰白。未指定 vmax 用输入最大绝对值，全零时用 1。超界饱和。单位默认为 a.u.，电场请显式写 V/m。固定示例有自己的上限和单位。
 - `boundary` 可为 tissue、atlas（含外缘）、shared（相邻非零区共边）、custom、none。有图谱时优先 atlas，其次 tissue，否则 none。`custom` 接受 NIfTI 路径或含 path 的对象。可加 labels（指定编号并集）、threshold（大于等于阈值）二选一，或直接取整数标签边界。所有行共用该轮廓。spacing 可指定外部轮廓取样间距。内置 field 示例的 custom 是固定前额 TI ≥ 0.25 V/m。
 - `line` 的 color、width（pt）和 alpha（单次描线 0–1）可分别覆盖。ROI 默认 #F7F7F4 / 0.35 / 0.28，邻区共边会叠加。局部场默认 #514B46，tissue 为 0.37 / 0.64，atlas 和 shared 为 0.46 / 0.70，custom 为 0.56 / 0.85。atlas 外缘更细更淡。关闭普通边界不影响靶区。

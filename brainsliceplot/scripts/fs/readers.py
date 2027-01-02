@@ -129,7 +129,14 @@ def mesh_fields(cfg):
 
 
 def prepare_mesh(d, cfg):
-    import pyvista as pv
+    try:
+        import pyvista as pv
+    except ImportError as exc:
+        raise ImportError(
+            'Install "brainsliceplot[mesh]" from the project (pip install ".[mesh]") '
+            "or scripts/requirements-full.txt for tetrahedral meshes. "
+            "The macaque-volume and macaque-roi demos only need the base dependencies."
+        ) from exc
 
     rows = cfg["rows"]
     p, t, tag, vals = mesh_fields(cfg)

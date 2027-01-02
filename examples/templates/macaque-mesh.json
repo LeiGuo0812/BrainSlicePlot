@@ -1,0 +1,34 @@
+{
+  "kind": "mesh",
+  "mesh": "subject.msh",
+  "rows": [
+    {
+      "label": "Magnitude",
+      "field": "magnE"
+    }
+  ],
+  "xyz": [
+    -8.25,
+    30.875,
+    17.125
+  ],
+  "unit": "V/m",
+  "tags": [
+    1,
+    2
+  ],
+  "boundary": "tissue",
+  "style": "fem",
+  "palette": "warm",
+  "species": "macaque",
+  "atlas": "subject_charm6_lr.nii.gz",
+  "target": {
+    "labels": [
+      1032
+    ]
+  },
+  "layout": {
+    "bar_mm": 10
+  },
+  "voxel_mm": 0.5
+}

@@ -1,0 +1,37 @@
+{
+  "species": "macaque",
+  "kind": "mesh",
+  "atlas": "@charm6-lr",
+  "xyz": [
+    -8.25,
+    30.875,
+    17.125
+  ],
+  "unit": "V/m",
+  "vmax": 0.6,
+  "style": "fem",
+  "boundary": "tissue",
+  "target": {
+    "labels": [
+      1032
+    ]
+  },
+  "title": "Orthogonal sections through left area 13m",
+  "caption": "Macaque   ·   NMT v2.0 symmetric   ·   CHARM 6",
+  "note": "Illustrative FEM   ·   Simplified head model",
+  "layout": {
+    "bar_mm": 10
+  },
+  "mesh": "@macaque-mesh",
+  "rows": [
+    {
+      "label": "TI  ·  4 electrodes",
+      "field": "TI"
+    },
+    {
+      "label": "tACS  ·  4 electrodes",
+      "field": "tACS"
+    }
+  ],
+  "palette": "warm"
+}

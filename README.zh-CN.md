@@ -1,8 +1,8 @@
 # BrainSlicePlot
 
-[English](README.md) · [墨黑配色](#ink-black) · [示例与配置](examples) · [完整参数手册](brainsliceplot/references/options.md) · [技能入口](brainsliceplot/SKILL.md) · [数据来源与许可](NOTICE.md)
+[English](README.md) · [猕猴脑](#macaque) · [墨黑配色](#ink-black) · [示例与配置](examples) · [完整参数手册](brainsliceplot/references/options.md) · [技能入口](brainsliceplot/SKILL.md) · [数据来源与许可](NOTICE.md)
 
-BrainSlicePlot 将 ROI 统计表、三维 NIfTI 标量图和四面体有限元电场画成正交脑切片。可在同一幅图中比较 1–6 个条件，也可把同一指标的多个切面排成一张图。所有条件共用色标，靶区与内部边界可独立设置。
+BrainSlicePlot 将人脑或猕猴脑的 ROI 统计表、三维 NIfTI 标量图和四面体有限元电场画成正交脑切片。可在同一幅图中比较 1–6 个条件，也可把同一指标的多个切面排成一张图。所有条件共用色标，靶区与内部边界可独立设置。
 
 ![SimNIBS 人脑电场有限元切面，青线标出左侧 A13 的灰质部分](docs/fem.png)
 
@@ -10,7 +10,7 @@ BrainSlicePlot 将 ROI 统计表、三维 NIfTI 标量图和四面体有限元�
 
 ## 1　安装并绘制第一张图
 
-下载并解压[完整项目](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/heads/main.zip)，或用 Git 获取源码。
+下载并解压 [v1.2.0 完整项目](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/tags/v1.2.0.zip)，或用 Git 获取源码。
 
 ```bash
 git clone https://github.com/LeiGuo0812/BrainSlicePlot.git
@@ -37,7 +37,41 @@ python3.12 -m venv .venv
 
 打开 `figures/fem.png` 即可查看首图。默认还会生成 PDF、实际配置和运行记录。下文的 `python` 代表上面的虚拟环境解释器，未激活环境时请替换为对应的完整路径。
 
-如需读取自己的网格，执行 `python -m pip install ".[mesh]"` 安装 PyVista、VTK 和 meshio。内置三正交有限元示例可直接使用基础安装。
+如需读取自己的网格，执行 `python -m pip install ".[mesh]"` 安装 PyVista、VTK 和 meshio。人脑固定切面示例可直接使用基础安装。猕猴示例含完整网格，绘制有限元时同样要装网格依赖。
+
+<a id="macaque"></a>
+
+## 猕猴脑 · 左侧 13m
+
+**v1.2.0 新增** · [下载离线交互图库](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html)，打开后可切换五种视图和五套配色。
+
+![猕猴脑电场有限元三正交切面，靶区为左侧 13m](docs/macaque-fem.png)
+
+上排为 TI，下排为同相 tACS。青色勾勒左侧 13m，灰线表示灰白质交界。比例尺为 10 mm。示例来自对称 NMT v2.0 和独立构建的简化有限元模型，仅用于演示绘图。切点在该模板中为 RAS（−8.25，+30.875，+17.125）mm。电场上限为 0.60 V/m，ROI 均值图上限为 0.50 V/m，超过上限的值使用最深色。
+
+```bash
+python -m pip install ".[mesh]"
+python -m brainsliceplot --demo macaque --out figures/macaque
+python -m brainsliceplot --demo macaque-volume --out figures/voxel
+python -m brainsliceplot --demo macaque --style smooth --boundary atlas --palette ink --out figures/ink
+python -m brainsliceplot --demo macaque-roi --formats png pdf html --out figures/regions
+python examples/macaque_gallery.py --out figures/BrainSlicePlot_Macaque.html
+```
+
+| [0.5 mm 体素](examples/macaque-volume.json) | [连续插值 · 图谱边界](docs/macaque-smooth.png) |
+|---|---|
+| [![猕猴体素图](docs/macaque-volume.png)](docs/macaque-volume.png) | [![墨黑连续插值](docs/macaque-smooth.png)](docs/macaque-smooth.png) |
+
+[![CHARM 6 猕猴脑区三维均值，浅暖白边界](docs/macaque-roi.png)](docs/macaque-roi.png)
+
+- 以 [macaque-fem.json](examples/macaque-fem.json) 查看完整网格设置。基础安装即可运行体素和 [ROI](examples/macaque-roi.json) 示例。三维均值合并灰白质，`--demo macaque-roi-gm` 仅计算灰质。
+- [分区表格示例](examples/macaque-table.json) 使用四个虚构分数，便于辨别负值、零与缺失值。图谱 `@charm6` 保留 134 个双侧编号。`@charm6-lr` 拆为 268 个左右分区。13m 在原图谱为 32，拆分后左 1032、右 2032。[查看编号](brainsliceplot/assets/macaque/charm6.tsv)。
+- 绘制个体脑时复制[网格配置](examples/templates/macaque-mesh.json)或[体积配置](examples/templates/macaque-volume.json)。替换数据、组织标签、图谱、靶区编号和切点，确保处于同一空间。`species` 不执行配准。仅在模板空间使用内置标签。详见[猕猴说明](brainsliceplot/references/macaque.md)。
+
+```bash
+python -m brainsliceplot --demo macaque-volume --target-id 2032 --xyz 8.25 30.875 17.125 --out figures/right
+python -m brainsliceplot --demo macaque-roi --planes axial --cuts 5 9 13 17 21 25 29 33 --grid-cols 4 --no-target --out figures/sheet
+```
 
 <a id="ink-black"></a>
 
@@ -75,7 +109,7 @@ python -m brainsliceplot --project examples/axial.json --palette ink --out figur
 
 </details>
 
-## 2　十个可直接运行的示例
+## 2　人脑示例
 
 将配置传给 `--project`。例如，运行 `python -m brainsliceplot --project examples/roi.json --out figures/roi` 可绘制下方 ROI 图。加上 `--formats png --dpi 100` 可快速预览。
 
@@ -133,6 +167,7 @@ python -m brainsliceplot --demo roi --formats png pdf svg html --out figures/rev
 
 | 参数 | 设置 |
 |---|---|
+| `species` | `human` 或 `macaque`，默认采样间距分别为 1 mm、0.5 mm。用 `--voxel-mm` 和 `--bar-mm` 指定间距及比例尺 |
 | `palette` | 电场默认 `warm`，ROI 默认 `rocket`。另有 `dab`、`mako` 和墨黑 `ink`。五套顺序色均保留灰白低值段，`ink` 在色标上限达到纯黑。带负号的数据用 `balance` |
 | `vmax` | 比较条件时固定同一上限。Balance 使用 ±vmax，色标超限不改变原值 |
 | `boundary` | `tissue` 灰白质交界，`atlas` 图谱边界，`shared` 分区共边，`custom` 自定义，`none` 关闭 |
@@ -157,11 +192,11 @@ python -m brainsliceplot --project figures/roi.resolved.json --verify figures/ro
 
 `.resolved.json` 保存生效参数及文件位置。`.record.json` 保存输入和程序文件的校验值、软件版本、色标、可见靶区及提示。ROI 另导出 `.roi.csv`。迁移时请连同原始输入一起复制并保持相对路径。复验会核对数据与绘图程序，配准和不同系统的字体仍需检查。默认保护同名输出，确认替换时再添加 `--force`。
 
-原有项目 JSON 可以继续使用。v1.1.0 修改了程序和色表文件，如需用 `--verify` 严格复验旧记录，请使用 [v1.0.0 源码](https://github.com/LeiGuo0812/BrainSlicePlot/tree/v1.0.0)。
+原有项目 JSON 可以继续使用。用 `--verify` 严格复验旧记录时，请使用生成记录时的版本，例如 [v1.1.0](https://github.com/LeiGuo0812/BrainSlicePlot/tree/v1.1.0)。
 
 ## 6　作为技能调用
 
-复制整个 [brainsliceplot 目录](brainsliceplot) 到支持项目技能的工作区，例如 `.agents/skills/brainsliceplot`。保留 [SKILL.md](brainsliceplot/SKILL.md)、`agents`、`scripts`、`assets` 和 `references` 的相对位置。将依赖装到智能体使用的 Python 环境中。完整三维示例在项目根目录下的 `examples/data`，按需另行保留。
+复制整个 [brainsliceplot 目录](brainsliceplot) 到支持项目技能的工作区，例如 `.agents/skills/brainsliceplot`。保留 [SKILL.md](brainsliceplot/SKILL.md)、`agents`、`scripts`、`assets` 和 `references` 的相对位置。将依赖装到智能体使用的 Python 环境中。内置猕猴网格和体积数据在 `assets/macaque`。人脑的完整三维示例在项目根目录下的 `examples/data`，按需另行保留。
 
 > 用 $brainsliceplot 绘制我上传的 BN246 结果表，选取 score 列，使用 Rocket 和浅暖白色边界，青色高亮左 A13，输出三正交 PNG、PDF 和复现配置。
 

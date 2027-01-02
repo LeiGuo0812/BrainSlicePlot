@@ -349,6 +349,8 @@ def figure(d, c, palette=None):
             vmax=1,
         )
         count = 5 if key == "balance" or np.isclose(c["vmax"], 0.32) else 4
+        if c.get("species") == "macaque" and key != "balance" and np.isclose(c["vmax"], 0.5):
+            count = 6
         for tick in np.linspace(*d["range"], count):
             pos = y + h * (1 - norm(tick))
             line(x + 22, pos, 4, 0, INK, 0.7)
