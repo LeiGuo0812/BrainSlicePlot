@@ -221,10 +221,15 @@ python -m brainsliceplot --demo roi --planes axial --cuts -42 -32 -22 -12 -2 8 1
 
 同图的 1–6 行始终共用色标。跨图比较同一个指标时，固定 `unit`、`palette` 和 `vmax`。自有数据的单位默认显示 `a.u.`，电场请明确写入实际单位。
 
-| 数值范围 | `palette` | 读图方式 |
+五套顺序配色适用于非负数据，范围为 0 到 `vmax`。低端 10.8% 共用灰白底色（`#F4F4F3` 至 `#F0EFE9`）。含负值的指标需保留符号，不能直接套用这一范围。
+
+| 配色 | `palette` | 色调 |
 |---|---|---|
-| 从 0 到 `vmax` | `warm` 琥珀朱红、`dab` 棕、`mako` 青蓝、`rocket` 绯红、`ink` 墨黑 | 局部场默认 `warm`，ROI 默认 `rocket`。低端 10.8% 共用 `#F4F4F3` 到 `#F0EFE9`，墨黑在上限达到 `#000000` |
-| 从 −`vmax` 到 +`vmax` | `balance` | 负值为蓝，正值为暖色，零为灰白。出现负值时必须选用这一配色 |
+| Amber red | `warm` | 琥珀朱红，局部场默认 |
+| DAB brown | `dab` | 棕色 |
+| Mako | `mako` | 青蓝 |
+| Rocket | `rocket` | 绯红，ROI 默认 |
+| Ink black | `ink` | 中性灰逐渐加深到纯黑 `#000000` |
 
 若未指定上限，普通项目取有效值的最大绝对值，全零时取 1。内置示例有各自的显示范围。超过上限的数值颜色饱和，统计表仍保存原值。
 
@@ -254,7 +259,7 @@ python -m brainsliceplot --project figures/brain.resolved.json --verify figures/
 
 | 文件 | 用途 |
 |---|---|
-| `.html` | 含静态预览，不含原始三维数据。可离线切换五套顺序配色，带符号的图只显示 Balance |
+| `.html` | 含静态预览，不含原始三维数据。可离线切换五套顺序配色 |
 | `.roi.csv` | ROI 项目导出的编号、有效网格体素数和各项数值 |
 | `.resolved.json` | 本次实际采用的参数。文件路径已按新位置调整，可作为下次绘图的输入 |
 | `.record.json` | 输入和绘图程序的校验值、版本、实际范围、显示范围、靶区可见性和提示 |

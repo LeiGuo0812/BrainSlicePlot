@@ -2,17 +2,18 @@
   "species": "macaque",
   "kind": "roi",
   "atlas": "@charm6-lr",
-  "tissue": "@nmt-tissue",
+  "tissue": "@macaque-tissue",
   "table": "macaque-scores.tsv",
   "columns": [
-    "score"
+    "TI",
+    "tACS"
   ],
-  "unit": "a.u.",
-  "palette": "balance",
-  "vmax": 2,
-  "title": "Macaque   /   Example scores",
+  "unit": "V/m",
+  "palette": "mako",
+  "vmax": 0.5,
+  "title": "CHARM 6   /   Regional means",
   "caption": "NMT v2.0 symmetric   ·   CHARM 6",
-  "note": "Synthetic scores   ·   Missing parcels in gray",
+  "note": "Illustrative FEM   ·   3D means   ·   GM + WM",
   "target": {
     "labels": [
       1032
@@ -20,5 +21,10 @@
   },
   "layout": {
     "bar_mm": 10
-  }
+  },
+  "xyz": [
+    -8.25,
+    30.875,
+    17.125
+  ]
 }

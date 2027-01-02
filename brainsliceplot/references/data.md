@@ -80,6 +80,6 @@ BrainSlicePlot 读取已求解的场、影像或统计表。示例用两种模�
 
 ## 配色来源
 
-Mako 与 Rocket 取自 [coloristr](https://github.com/LeiGuo0812/coloristr/blob/7434e8839e6d9bdeef101425c502f6914961e6b9/R/palettes.R#L47-L49) 的 `tidyplots.mako` 和 `tidyplots.rocket`。使用时反转高值方向、添加共用的灰白低值段，并将 Mako 最浅节点的各通道值减 1。见[原始色值](../assets/coloristr_source.json)、[顺序色表](../assets/palettes.json)和 [MIT 许可](coloristr_LICENSE.md)。Amber red、DAB brown、Ink black 和 Balance 由 BrainSlicePlot 定义。
+Mako 与 Rocket 取自 [coloristr](https://github.com/LeiGuo0812/coloristr/blob/7434e8839e6d9bdeef101425c502f6914961e6b9/R/palettes.R#L47-L49) 的 `tidyplots.mako` 和 `tidyplots.rocket`。使用时反转高值方向、添加共用的灰白低值段，并将 Mako 最浅节点的各通道值减 1。见[原始色值](../assets/coloristr_source.json)、[顺序色表](../assets/palettes.json)和 [MIT 许可](coloristr_LICENSE.md)。Amber red、DAB brown 和 Ink black 由 BrainSlicePlot 定义。
 
 [返回绘图指南](options.md) · [查图谱编号和切点](macaque.md)

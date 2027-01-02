@@ -2,3 +2,4 @@ include README.md README.zh-CN.md NOTICE.md
 recursive-include examples *.json *.tsv *.py *.md *.nii.gz
 recursive-include docs *.png *.md
 recursive-include tests *.py
+include tests/fixtures/*.json tests/fixtures/*.tsv

@@ -33,6 +33,13 @@ def test_full_volume_reproduces_246_means():
         )
 
 
+def test_macaque_table_reproduces_both_268_region_maps():
+    direct = evaluate("macaque-roi")
+    table = evaluate("macaque-table")
+    assert table["coverage"] == direct["coverage"] == [268, 268]
+    assert table["table"] == direct["table"]
+
+
 def test_montage_includes_every_label():
     d = evaluate("axial")
     assert set(d["seen_ids"]) == set(range(1, 247))
@@ -50,7 +57,7 @@ def test_relocate_verify_and_handle_missing_values(tmp_path):
     src = tmp_path / "数据"
     src.mkdir()
     for f in ("results.tsv", "signed.json"):
-        shutil.copyfile(EXAMPLES / f, src / f)
+        shutil.copyfile(Path(__file__).parent / "fixtures" / f, src / f)
     stem = src / "out" / "map"
     cli(
         "--project",
