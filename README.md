@@ -9,9 +9,9 @@ BrainSlicePlot draws coronal, axial and sagittal sections of macaque and human b
 <a id="palettes"></a>
 <a id="ink-black"></a>
 
-[![Sagittal TI fields in Amber red, DAB brown, Mako, Rocket and Ink black. Macaque at X = −4.25 mm above, human at X = −10 mm below.](docs/palettes-fem.png)](docs/palettes-fem.png)
+[![Sagittal, coronal and axial TI fields in macaque and human brains. Columns show Amber red, DAB brown, Mako, Rocket and Ink black.](docs/palettes-fem.png)](docs/palettes-fem.png)
 
-**Macaque above, human below.** Each row shows the temporal interference (TI) field on one sagittal slice with a fixed color scale. Field strength is lower posteriorly (P) and higher anteriorly (A). Cyan outlines left 13m in the macaque and left A13 in the human.
+**Sagittal, coronal and axial views run from top to bottom.** Each pair shows the macaque above the human. The temporal interference (TI) field uses one color range per species across all three views. Cyan outlines left 13m in the macaque and left A13 in the human.
 
 From left to right, the `--palette` keys are `warm` (field default), `dab`, `mako`, `rocket` (ROI default) and `ink`.
 
@@ -23,9 +23,12 @@ Unzip the project and run these commands in the folder containing `pyproject.tom
 
 ```bash
 python -m pip install ".[mesh]"
+python examples/palette_gallery.py --out figures/palettes
 python -m brainsliceplot --project examples/macaque-fem.json --out figures/macaque
 python -m brainsliceplot --project examples/fem.json --out figures/human
 ```
+
+The gallery script generates both the field and ROI figures. Add `--planes coronal axial` to show only the coronal and axial views.
 
 | [Macaque · NMT v2.0](examples/macaque-fem.json) | [Human · MNI152](examples/fem.json) |
 |:---:|:---:|
@@ -42,7 +45,7 @@ python -m brainsliceplot --project examples/macaque-roi.json --out figures/macaq
 python -m brainsliceplot --project examples/means.json --out figures/human-regions
 ```
 
-[![Regional TI means on the same sagittal slices. Macaque CHARM 6 above, human BN246 below.](docs/palettes-roi.png)](docs/palettes-roi.png)
+[![Regional TI means on the same sagittal, coronal and axial slices as the field gallery. Each pair shows macaque CHARM 6 above and human BN246 below.](docs/palettes-roi.png)](docs/palettes-roi.png)
 
 The mean for each region of interest (ROI) includes all eligible voxels in that 3D region. Moving the slice changes only the visible outline. The examples include gray and white matter. Set `scope` to `gm` for gray matter alone.
 

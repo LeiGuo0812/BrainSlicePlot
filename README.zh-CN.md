@@ -9,9 +9,9 @@
 <a id="palettes"></a>
 <a id="ink-black"></a>
 
-[![TI 有限元矢状切片。上排为猕猴（X = −4.25 mm），下排为人脑（X = −10 mm）。从左到右为 Amber red、DAB brown、Mako、Rocket 和 Ink black](docs/palettes-fem.png)](docs/palettes-fem.png)
+[![猕猴和人脑的 TI 有限元电场。三组切片依次为矢状位、冠状位和轴位。五列配色依次为 Amber red、DAB brown、Mako、Rocket 和 Ink black](docs/palettes-fem.png)](docs/palettes-fem.png)
 
-**上排为猕猴，下排为人脑。** 每排用同一矢状切面和色标范围展示时间干涉刺激（TI）电场。后部（P）场强较低，前部（A）场强较高。青线标出猕猴左侧 13m 和人脑左侧 A13。
+**从上到下依次为矢状位、冠状位和轴位。** 每组上排为猕猴，下排为人脑。同一物种的时间干涉刺激（TI）电场在三个视角下共用色标范围。青线标出猕猴左侧 13m 和人脑左侧 A13。
 
 五列的 `--palette` 参数依次为 `warm`（电场默认）、`dab`、`mako`、`rocket`（ROI 默认）和 `ink`。
 
@@ -23,9 +23,12 @@
 
 ```bash
 python -m pip install ".[mesh]"
+python examples/palette_gallery.py --out figures/palettes
 python -m brainsliceplot --project examples/macaque-fem.json --out figures/macaque
 python -m brainsliceplot --project examples/fem.json --out figures/human
 ```
+
+配色脚本默认生成电场和 ROI 两张总览图。加上 `--planes coronal axial` 可只绘制冠状位和轴位。
 
 | [猕猴 · NMT v2.0](examples/macaque-fem.json) | [人脑 · MNI152](examples/fem.json) |
 |:---:|:---:|
@@ -42,7 +45,7 @@ python -m brainsliceplot --project examples/macaque-roi.json --out figures/macaq
 python -m brainsliceplot --project examples/means.json --out figures/human-regions
 ```
 
-[![同一组矢状切面上的 TI 脑区均值。上排为猕猴 CHARM 6，下排为人脑 BN246](docs/palettes-roi.png)](docs/palettes-roi.png)
+[![与电场总览相同的矢状位、冠状位和轴位切片，按 TI 脑区均值着色。每组上排为猕猴 CHARM 6，下排为人脑 BN246](docs/palettes-roi.png)](docs/palettes-roi.png)
 
 脑区颜色取决于整个三维分区内的体素均值，移动切面只改变可见轮廓。示例合并灰质和白质。仅统计灰质时将 `scope` 设为 `gm`。
 
