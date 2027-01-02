@@ -56,12 +56,12 @@ def test_preview_render(tmp_path, example):
 def test_relocate_verify_and_handle_missing_values(tmp_path):
     src = tmp_path / "数据"
     src.mkdir()
-    for f in ("results.tsv", "signed.json"):
+    for f in ("results.tsv", "regions.json"):
         shutil.copyfile(Path(__file__).parent / "fixtures" / f, src / f)
     stem = src / "out" / "map"
     cli(
         "--project",
-        src / "signed.json",
+        src / "regions.json",
         "--out",
         stem,
         "--dpi",
@@ -75,10 +75,10 @@ def test_relocate_verify_and_handle_missing_values(tmp_path):
     for ext in ("png", "pdf", "svg", "html"):
         assert stem.with_suffix("." + ext).stat().st_size > 1024
     with stem.with_suffix(".roi.csv").open(encoding="utf-8-sig", newline="") as fp:
-        rows = {int(r["roi_id"]): r["t_value"] for r in csv.DictReader(fp)}
-    assert rows[52] == "" and float(rows[51]) == 0.0 and float(rows[50]) == -2.3
+        rows = {int(r["roi_id"]): r["score"] for r in csv.DictReader(fp)}
+    assert rows[52] == "" and float(rows[51]) == 0.0 and float(rows[50]) == 1.4
     record = read(stem.with_suffix(".record.json"))
-    assert record["display"] == [-4.0, 4.0] and record["valid_parcels"] == [3]
+    assert record["display"] == [0.0, 4.0] and record["valid_parcels"] == [3]
     moved = tmp_path / "relocated"
     src.rename(moved)
     out = moved / "out"

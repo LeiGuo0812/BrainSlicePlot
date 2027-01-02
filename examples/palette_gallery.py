@@ -20,7 +20,7 @@ from brainsliceplot.scripts.fs.project import normalize, prepare
 EXAMPLES = Path(__file__).resolve().parent
 # The three cuts meet in left 13m. The cached human cuts meet in left A13.
 MACAQUE_XYZ_MM = (-4.25, 29.875, 17.125)
-KEYS = ("warm", "dab", "mako", "rocket", "ink")
+KEYS = tuple(PALETTES)
 ROWS = {
     "fem": (("macaque-fem", "Macaque", "NMT v2.0"), ("fem", "Human", "MNI152")),
     "roi": (("macaque-roi", "Macaque", "CHARM 6"), ("roi", "Human", "BN246")),

@@ -137,7 +137,7 @@ def parser():
     p.add_argument("--bar-mm", type=float, help="Physical scale bar length in mm.")
     p.add_argument("--style", choices=["parcel", "fem", "smooth", "voxel"])
     p.add_argument("--boundary", choices=["none", "tissue", "atlas", "shared", "custom"])
-    p.add_argument("--palette", choices=[*read(ROOT / "assets" / "palettes.json"), "balance"])
+    p.add_argument("--palette", choices=tuple(read(ROOT / "assets" / "palettes.json")))
     p.add_argument("--vmax", type=float)
     p.add_argument("--xyz", type=float, nargs=3, metavar=("X", "Y", "Z"))
     p.add_argument("--dpi", type=int)
@@ -164,17 +164,13 @@ def parser():
 
 def web(d, c, path):
     if __package__:
+        from .fs.colors import PALETTES
         from .fs.draw import figure, plt
     else:
-        from fs.draw import figure, plt
-    if __package__:
-        from .fs.colors import PALETTES
-    else:
         from fs.colors import PALETTES
+        from fs.draw import figure, plt
     # No input paths, source images or arbitrary user strings in JavaScript.
-    names = [c["palette"]] + [
-        k for k in PALETTES if k != c["palette"] and c["palette"] != "balance"
-    ]
+    names = [c["palette"]] + [k for k in PALETTES if k != c["palette"]]
     imgs = []
     buttons = []
     for i, key in enumerate(names):
@@ -183,7 +179,7 @@ def web(d, c, path):
         f.savefig(buf, format="png", dpi=110 if len(d["rows"]) <= 3 else 90)
         plt.close(f)
         url = base64.b64encode(buf.getvalue()).decode("ascii")
-        name = PALETTES.get(key, {"name": "Balance"})["name"]
+        name = PALETTES[key]["name"]
         buttons.append(
             f'<button aria-pressed="{str(i == 0).lower()}" onclick="pick({i})">{name}</button>'
         )

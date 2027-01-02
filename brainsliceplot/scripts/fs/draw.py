@@ -180,7 +180,7 @@ def panel(ax, d, c, j, ch, colors, norm):
 
 
 def figure(d, c, palette=None):
-    key = palette or c["palette"]
+    key = c["palette"] if palette is None else palette
     colors = cmap(key)
     norm = Normalize(*d["range"], clip=True)
     if "tiles" in d:
@@ -263,7 +263,7 @@ def figure(d, c, palette=None):
             legend.append(("line", name))
     limit = W - 84 if extra or not legend else W - 74 - 204 * len(legend)
     text(39, 34, c["title"], 26, True, limit=limit - 143)
-    pname = PALETTES.get(key, {"name": "Balance"})["name"]
+    pname = PALETTES[key]["name"]
     text(39 + limit - 122, 34, pname, 19, True, color=colors(0.77), limit=119)
     if legend:
         stride = (W - 64) / len(legend) if extra else 204
@@ -348,8 +348,8 @@ def figure(d, c, palette=None):
             vmin=0,
             vmax=1,
         )
-        count = 5 if key == "balance" or np.isclose(c["vmax"], 0.32) else 4
-        if c.get("species") == "macaque" and key != "balance" and np.isclose(c["vmax"], 0.5):
+        count = 5 if np.isclose(c["vmax"], 0.32) else 4
+        if c.get("species") == "macaque" and np.isclose(c["vmax"], 0.5):
             count = 6
         for tick in np.linspace(*d["range"], count):
             pos = y + h * (1 - norm(tick))
@@ -359,8 +359,6 @@ def figure(d, c, palette=None):
                 if np.isclose(tick, d["range"][1], atol=0) and d["limits"][1] > d["range"][1]
                 else ""
             )
-            if tick == d["range"][0] and d["limits"][0] < tick:
-                mark = "≤"
             text(x + 32, pos, mark + f"{tick:.4g}".replace("-", "−"), 16.5, limit=83)
         if (
             roi
@@ -454,7 +452,7 @@ def sheet(d, c, key, colors, norm):
             )
         )
 
-    pname = PALETTES.get(key, {"name": "Balance"})["name"]
+    pname = PALETTES[key]["name"]
     label(37, 35, c["title"] + "    /    " + d["rows"][ch], 26, True, limit=W * 0.52)
     label(
         37,
@@ -479,7 +477,7 @@ def sheet(d, c, key, colors, norm):
             vmax=1,
         )
         bar.set_axis_off()
-        for val in np.linspace(*d["range"], 5 if key == "balance" or W > 995 else 3):
+        for val in np.linspace(*d["range"], 5 if W > 995 else 3):
             label(
                 start + width * norm(val),
                 72,

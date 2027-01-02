@@ -12,14 +12,10 @@ PALETTES = json.loads((ROOT / "palettes.json").read_text(encoding="utf-8-sig"))
 
 
 def cmap(name):
-    if name == "balance":
-        return LinearSegmentedColormap.from_list(
-            "balance",
-            ["#173969", "#347eb2", "#9fcfda", "#f4f4f3", "#fbc595", "#e95d38", "#931d37"],
-            N=1025,
-        )
-    colors = LOW + PALETTES[name]["high"]
+    if not isinstance(name, str) or name not in PALETTES:
+        raise ValueError(f"Unknown palette {name!r}. Choose from {', '.join(PALETTES)}.")
     entry = PALETTES[name]
+    colors = LOW + entry["high"]
     if "start" in entry:
         start = float(entry["start"])
         if not LEVELS[1] < start < 1 or len(entry["high"]) < 2:

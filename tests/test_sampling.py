@@ -63,19 +63,26 @@ def test_grid_mismatch(volume, tmp_path):
         load(volume, tmp_path)
 
 
-def test_negative_and_duplicate_id(volume, tmp_path):
-    content = "roi_id,beta\n803,1\n7,-1\n"
+def test_zero_range_and_duplicate_id(volume, tmp_path):
+    content = "roi_id,score\n803,0\n7,0\n"
     table = tmp_path / "中文.csv"
     table.write_text(content, encoding="utf-8")
     c = dict(kind="roi", atlas="atlas.nii.gz", table=table.name, target={"labels": [803]})
-    with pytest.raises(ValueError, match="Signed"):
-        load(c, tmp_path)
-    c["palette"] = "balance"
     d = load(c, tmp_path)
-    assert d["range"] == [-1.0, 1.0] and d["values"][0] == {7: -1.0, 803: 1.0}
+    assert d["range"] == [0.0, 1.0] and d["values"][0] == {7: 0.0, 803: 0.0}
     table.write_text(content + "7,3\n", encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate"):
         load(c, tmp_path)
+
+
+def test_negative_field_is_not_clipped(volume, tmp_path):
+    field = nib.load(tmp_path / "field.nii.gz")
+    data = field.get_fdata()
+    data[4, 6, 6] = -0.25
+    nib.save(nib.Nifti1Image(data, field.affine), tmp_path / "negative.nii.gz")
+    volume["rows"][0]["path"] = "negative.nii.gz"
+    with pytest.raises(ValueError, match="nonnegative"):
+        load({**volume, "mask": "brain.nii.gz", "vmax": 1.0}, tmp_path)
 
 
 def test_no_interpolation_through_tissue_interface(volume, tmp_path):

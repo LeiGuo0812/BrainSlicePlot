@@ -15,6 +15,8 @@ BrainSlicePlot draws coronal, axial and sagittal sections of macaque and human b
 
 From left to right, the `--palette` keys are `warm` (field default), `dab`, `mako`, `rocket` (ROI default) and `ink`.
 
+All five scales start at zero. If any scalar or ROI value to plot is negative, BrainSlicePlot reports the minimum and stops before plotting.
+
 [Plotting script](examples/palette_gallery.py) · [Offline gallery](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html)
 
 ## Plot an electric field

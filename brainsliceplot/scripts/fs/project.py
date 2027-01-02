@@ -229,9 +229,7 @@ def normalize(config):
         or len(fmts) != len(set(fmts))
     ):
         raise ValueError("formats must list distinct png, pdf, svg or html.")
-    choose(
-        c.setdefault("palette", "rocket" if parcel else "warm"), [*PALETTES, "balance"], "palette"
-    )
+    choose(c.setdefault("palette", "rocket" if parcel else "warm"), tuple(PALETTES), "palette")
     choose(
         c.setdefault("style", "parcel" if parcel else "smooth"),
         ["parcel", "voxel"]
@@ -508,14 +506,16 @@ def prepare(c, base):
         ):
             raise ValueError(f"No {b} boundaries found on these cuts.")
     lo, hi = min(d["limits"]), max(d["limits"])
-    if lo < 0 and c["palette"] != "balance":
-        raise ValueError("Signed values detected. Use balance for a symmetric zero-centered scale.")
-    limit = c.get("vmax") or max(abs(lo), abs(hi)) or 1.0
+    if lo < 0:
+        raise ValueError(
+            f"Negative values detected (minimum {lo:g}). All palettes require nonnegative data."
+        )
+    limit = c.get("vmax") or hi or 1.0
     c["vmax"] = float(limit)
     c["xyz"] = [float(x) for x in d["xyz"]]
-    d["range"] = [-limit if c["palette"] == "balance" else 0.0, limit]
+    d["range"] = [0.0, limit]
     d["limits"] = [lo, hi]
-    if max(abs(lo), abs(hi)) > limit:
+    if hi > limit:
         d["messages"].append(
             "Input range exceeds the display scale. Colors saturate, source values are unchanged."
         )

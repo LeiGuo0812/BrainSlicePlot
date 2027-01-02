@@ -45,4 +45,4 @@ Mako 与 Rocket 调整了高值方向并统一了灰白低值段。`coloristr` �
 
 ## Synthetic test data
 
-`tests/fixtures/results.tsv` contains three invented scores to demonstrate negative, positive and zero values. The test suite creates small artificial volumes and tetrahedra in temporary directories. These do not represent participant observations.
+`tests/fixtures/results.tsv` contains three synthetic scores to distinguish zeros from missing regions. The test suite also generates small artificial volumes and tetrahedra.

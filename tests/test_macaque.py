@@ -123,7 +123,7 @@ def test_all_means_independently(gm, tmp_path):
 
 def test_table_and_sparse_replay(tmp_path):
     table = tmp_path / "values.tsv"
-    table.write_text("roi_id\tscore\n1032\t-0.1\n2032\t0\n")
+    table.write_text("roi_id\tscore\n1032\t0.1\n2032\t0\n")
     cfg = normalize(
         dict(
             kind="roi",
@@ -131,11 +131,11 @@ def test_table_and_sparse_replay(tmp_path):
             atlas="@charm6-lr",
             tissue="@nmt-tissue",
             target=dict(labels=[2032]),
-            palette="balance",
         )
     )
     d, _ = prepare(cfg, tmp_path)
     assert d["xyz"][0] > 0 and d["visible"] == ["coronal", "axial", "sagittal"]
+    assert d["range"] == [0.0, 0.1]
     assert d["values"][0][2032] == 0 and d["values"][0][1004] is None
     assert d["coverage"] == [2]
     cfg["atlas"] = "@charm6"

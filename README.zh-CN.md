@@ -15,6 +15,8 @@
 
 五列的 `--palette` 参数依次为 `warm`（电场默认）、`dab`、`mako`、`rocket`（ROI 默认）和 `ink`。
 
+五套色标均从零开始。待绘标量或 ROI 结果含负值时，程序报告最小值并停止绘图。
+
 [绘图脚本](examples/palette_gallery.py) · [离线交互图库](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html)
 
 ## 绘制电场切片

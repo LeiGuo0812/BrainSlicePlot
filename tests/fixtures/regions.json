@@ -4,10 +4,10 @@
   "tissue": "@tissue",
   "table": "results.tsv",
   "columns": [
-    "t_value"
+    "score"
   ],
-  "unit": "t",
-  "palette": "balance",
+  "unit": "a.u.",
+  "palette": "rocket",
   "vmax": 4,
   "xyz": [
     -10,
@@ -28,6 +28,6 @@
     "width": 0.35,
     "alpha": 0.28
   },
-  "title": "Signed ROI values",
+  "title": "Sparse ROI values",
   "note": "Synthetic data   ·   IDs 49, 50 and 51 only"
 }
