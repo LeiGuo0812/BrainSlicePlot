@@ -1,193 +1,173 @@
 # BrainSlicePlot
 
-[简体中文](README.zh-CN.md) · [Macaque](#macaque) · [Ink black](#ink-black) · [Example gallery](#gallery) · [Project files](examples) · [Agent skill](brainsliceplot/SKILL.md) · [Data credits](NOTICE.md)
+[简体中文](README.zh-CN.md) · [Download project](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/heads/main.zip) · [Plot your data](#your-data) · [Example files](examples) · [Data and credits](NOTICE.md)
 
-Draw orthogonal human and macaque brain sections from ROI tables, 3D NIfTI maps, or tetrahedral electric fields. BrainSlicePlot keeps the same section coordinates, scale limits, target outlines and typography across conditions. Every export includes a configuration you can run again.
+BrainSlicePlot draws human and macaque brain sections from electric fields, 3D images and regional statistics. Use the same planes to examine local field variations and compare means across regions of interest (ROIs).
 
-![SimNIBS MNI152 frontal montage. TI above, in-phase tACS below. Cyan outlines mark the gray-matter portion of left A13.](docs/fem.png)
+<a id="gallery"></a>
+<a id="macaque"></a>
 
-*SimNIBS MNI152 example, finite elements, Amber red. The three planes intersect at (−10, +18, −19) mm. Color saturates above 0.45 V/m. The upper row shows the maximum TI envelope modulation amplitude. The lower row shows the magnitude of the in-phase tACS vector sum.*
+| Human · MNI152 · left A13 | Macaque · symmetric NMT v2.0 · left 13m |
+|:---:|:---:|
+| [![Human finite-element sections with left A13 gray matter outlined in cyan](docs/fem.png)](docs/fem.png) | [![Macaque finite-element sections with left area 13m outlined in cyan](docs/macaque-fem.png)](docs/macaque-fem.png) |
+| [Figure settings](examples/fem.json) · 0–0.45 V/m | [Figure settings](examples/macaque-fem.json) · 0–0.60 V/m |
 
-## First figure
+Each figure shows coronal, axial and sagittal sections from left to right. Gray lines trace the gray–white matter boundary. Cyan outlines the target. The upper row shows maximum envelope modulation amplitude for temporal interference (TI). The lower row shows the magnitude of the vector sum for in-phase transcranial alternating current stimulation (tACS). **The two rows within each figure share a color scale.** The human and macaque examples use different models and ranges, so color intensity cannot be compared across species.
 
-Download the [v1.2.0 source ZIP](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/tags/v1.2.0.zip) and unpack it, or clone the repository. Run the commands below from the project root. Python 3.12 is recommended. The built-in examples run on a CPU without a SimNIBS installation.
+[Download the offline gallery](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html) to explore the macaque sections and try different palettes in a browser.
 
-```bash
-git clone https://github.com/LeiGuo0812/BrainSlicePlot.git
-cd BrainSlicePlot
-```
+## From an electric field to regional means
 
-**Windows PowerShell**
+Unzip the project and open a terminal in the folder containing `pyproject.toml`. Use Python 3.11 or later. We recommend 3.12. The examples include precomputed fields and run on a CPU without SimNIBS.
+
+<details>
+<summary>Set up a separate Python environment</summary>
+
+On Windows, run these commands in PowerShell.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\python.exe -m brainsliceplot --project examples/fem.json --out figures/fem
+.\.venv\Scripts\Activate.ps1
 ```
 
-**macOS or Linux**
+On macOS or Linux, run these commands in a terminal.
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/python -m pip install .
-.venv/bin/python -m brainsliceplot --project examples/fem.json --out figures/fem
+source .venv/bin/activate
 ```
 
-Open `figures/fem.png` or `figures/fem.pdf`. The examples below use `python` for the virtual environment's interpreter. You can substitute the full path shown above. Install `python -m pip install ".[mesh]"` to read a new tetrahedral mesh. The cached human FEM example works with the base install.
+If PowerShell restricts script execution, skip activation and substitute `.\.venv\Scripts\python.exe` for `python` in the commands below.
 
-## Macaque
+</details>
 
-**New in v1.2.0** · [Offline gallery](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html) · [Model and atlas notes](brainsliceplot/references/macaque.md)
-
-![Macaque TI and tACS fields in three planes with left area 13m outlined in cyan](docs/macaque-fem.png)
-
-The full three-dimensional macaque example uses the symmetric NMT v2.0 template. The planes intersect left 13m at RAS (−8.25, +30.875, +17.125) mm. A simplified head model supplies illustrative fields. The shared upper limit is 0.60 V/m for fields and 0.50 V/m for regional means. Scale bars measure 10 mm.
+**Start with the local field.** Install the package once, then run the two plotting commands to reproduce the figures above. Open `figures/human.png` and look inside the cyan outline. Each polygon takes its color from the tetrahedron intersected by the plane.
 
 ```bash
 python -m pip install ".[mesh]"
-python -m brainsliceplot --demo macaque --out figures/macaque
-python -m brainsliceplot --demo macaque-volume --out figures/voxel
-python -m brainsliceplot --demo macaque --style smooth --palette ink --boundary atlas --out figures/ink
-python -m brainsliceplot --demo macaque-roi --formats png pdf html --out figures/regions
-python examples/macaque_gallery.py --out figures/BrainSlicePlot_Macaque.html
+python -m brainsliceplot --project examples/fem.json --out figures/human
+python -m brainsliceplot --project examples/macaque-fem.json --out figures/macaque
 ```
 
-| [Voxel grid, 0.5 mm](examples/macaque-volume.json) | [Continuous interpolation, atlas borders](docs/macaque-smooth.png) |
-|---|---|
-| [![Voxel-centre samples](docs/macaque-volume.png)](docs/macaque-volume.png) | [![Ink black](docs/macaque-smooth.png)](docs/macaque-smooth.png) |
+For tables, NIfTI maps and cached human sections, `python -m pip install .` is sufficient. Reading a full mesh, including the macaque FEM example, requires the `[mesh]` dependencies above.
 
-[![CHARM 6 regional means with pale outlines](docs/macaque-roi.png)](docs/macaque-roi.png)
-
-- [The mesh project](examples/macaque-fem.json) requires PyVista. [Volume](examples/macaque-volume.json), [ROI](examples/macaque-roi.json) and [signed table](examples/macaque-table.json) examples run with base dependencies. The table has four synthetic values. Use `--demo macaque-roi-gm` for means within gray matter.
-- `@charm6` preserves 134 bilateral labels. In `@charm6-lr`, add 1000 for left or 2000 for right to the original ID. Area 13m is 32 bilaterally or 1032 and 2032 separately. See the [268-row lookup](brainsliceplot/assets/macaque/charm6.tsv). Unassigned tissue is light gray.
-- Set `"species": "macaque"` for your own [mesh](examples/templates/macaque-mesh.json) or [volume](examples/templates/macaque-volume.json). Replace all paths, tissue tags, label IDs and RAS coordinates. Use aligned individual data. Selecting species never registers or rescales a subject. In NMT space, `@nmt-tissue` is the template segmentation. `@macaque-tissue` is the example mesh sampled at voxel centres. Both use WM 1 and GM 2.
+**Now look at whole regions.** The first command reads two 3D NIfTI maps of the same human fields and computes a mean for each Brainnetome (BN246) region. The second does the same for the macaque fields with CHARM level 6.
 
 ```bash
-python -m brainsliceplot --demo macaque-volume --target-id 2032 --xyz 8.25 30.875 17.125 --out figures/right
-python -m brainsliceplot --demo macaque-roi --planes axial --cuts 5 9 13 17 21 25 29 33 --grid-cols 4 --no-target --out figures/sheet
+python -m brainsliceplot --project examples/means.json --out figures/human-regions
+python -m brainsliceplot --project examples/macaque-roi.json --out figures/macaque-regions
 ```
 
-## Ink black
+| Human · BN246 | Macaque · CHARM 6 with separate hemispheres |
+|:---:|:---:|
+| [![A single mean per BN246 region](docs/means.png)](docs/means.png) | [![CHARM 6 means with light borders between neighboring regions](docs/macaque-roi.png)](docs/macaque-roi.png) |
+| Left A13 · ID `49` · 6,556 eligible voxels | Left 13m · ID `1032` · 1,387 eligible voxels |
+| TI **0.255** · tACS **0.146** V/m | TI **0.378** · tACS **0.446** V/m |
 
-New in **v1.1.0**. Ink black keeps the same off-white base as the other sequential palettes. The first 10.8% of the scale runs from `#F4F4F3` to `#F0EFE9`. The rest darkens through neutral grays to `#000000` at the upper limit. The field and ROI defaults remain Amber red and Rocket.
+Find ID `49` in `figures/human-regions.roi.csv` to check the two means for left A13. Both include gray and white matter throughout the 3D region. **Moving the cut changes the visible outline while the regional mean stays the same.**
 
-| [Finite elements](examples/ink-fem.json) · 0–0.45 V/m | [BN246 means](examples/ink-roi.json) · 0–0.32 V/m |
-|---|---|
-| [![Ink black TI and tACS fields with left A13 in cyan](docs/ink-fem.png)](docs/ink-fem.png) | [![Ink black ROI means with light parcel borders](docs/ink-roi.png)](docs/ink-roi.png) |
+For gray matter alone, set `scope` to `gm` in the project that computes the means. If you have a [table of regional means](brainsliceplot/assets/demo/means.csv), you can [plot it directly](examples/roi.json).
 
-The two examples preserve the original slice coordinates, target and scale limits for each data type. Select a figure to inspect it at full size. The ROI figure uses a fixed light gray for unassigned tissue, which may look similar to low values.
+<a id="your-data"></a>
+
+## Plot your data
+
+Decide what each color should represent. The example files in the table run as supplied. To adapt one, copy the JSON and update the input paths, units, atlas, coordinates and target. Pass the new file to `--project`. Input paths are relative to the JSON file. Output paths given to `--out` are relative to your working directory.
+
+| What the color represents | What to supply | Human example | Macaque example |
+|---|---|---|---|
+| Field in one element | Tetrahedral mesh, tissue tags and a cell field | [Cached cuts](examples/fem.json) | [Full mesh](examples/macaque-fem.json) |
+| Local image value | 3D scalar NIfTI maps and a tissue image or brain mask | [1 mm voxels](examples/volume.json) | [0.5 mm voxels](examples/macaque-volume.json) |
+| Mean over a 3D region | Maps, atlas and optional tissue image on the same grid | [BN246](examples/means.json) | [CHARM 6](examples/macaque-roi.json) |
+| A statistic already computed for each ROI | CSV or TSV with IDs matching the atlas | [t statistics](examples/signed.json) | [Signed scores](examples/macaque-table.json) |
+
+For your own `.msh`, `.vtk`, `.vtu` or `.npz` mesh, start from the [human](examples/templates/mesh.json) or [macaque](examples/templates/macaque-mesh.json) mesh template. The cached human planes are fixed. To move the cuts, use the [full 3D maps](examples/volume.json).
+
+### Plot two rows of ROI data
+
+Suppose you have a statistic for left and right A13 in BN246. Save these two files in the same folder. The t values are fictional and illustrate opposite signs.
+
+`scores.csv`
+
+```csv
+roi_id,t_value
+49,2.3
+50,-2.3
+```
+
+`brain.json`
+
+```json
+{
+  "kind": "roi",
+  "table": "scores.csv",
+  "columns": ["t_value"],
+  "atlas": "@bn246",
+  "tissue": "@tissue",
+  "target": {"labels": [49], "name": "Left A13"},
+  "unit": "t",
+  "palette": "balance",
+  "vmax": 4
+}
+```
+
+Run this command from the folder containing both files.
 
 ```bash
-python -m brainsliceplot --project examples/ink-fem.json --out figures/ink-fem
-python -m brainsliceplot --project examples/ink-roi.json --out figures/ink-roi --formats png html
+python -m brainsliceplot --project brain.json --out figures/scores
 ```
 
-To compare all five sequential palettes, open `figures/ink-roi.html` offline. Use `--palette ink` or `"palette": "ink"` in any nonnegative project. For maps with negative values, select `balance`.
+[![Two fictional t statistics, with warm colors for positive values and blue for negative values](docs/scores.png)](docs/scores.png)
+
+The planes automatically intersect left A13. Warm colors indicate positive values and blue indicates negative values on a scale from −4 to +4. Omitted regions appear in the missing-data color. A measured zero maps to the center of the scale.
+
+For scores using the bundled split CHARM 6 labels, set `"species": "macaque"` and use `@charm6-lr` with `@nmt-tissue`. Match both the table and the target to the [label lookup](brainsliceplot/assets/macaque/charm6.tsv). Left and right 13m are `1032` and `2032`. The original `@charm6` uses `32` for bilateral 13m.
+
+<a id="ink-black"></a>
+
+## Choose slices, outlines and colors
+
+Pass any name below to `--palette`. Fields default to `warm` and ROI maps to `rocket`. The five sequential palettes share an off-white low end. `ink` reaches pure black at the upper limit. For data with negative values, use the zero-centered `balance` scale.
+
+![Color scales sampled from the renderer, in order warm, dab, mako, rocket, ink and balance](docs/palettes.png)
+
+| Goal | Setting | Example |
+|---|---|---|
+| Preserve visible cells | `--style fem` for elements or `--style voxel` for a grid | [Elements](docs/ink-fem.png) · [Voxels](docs/voxel.png) |
+| Show a local gradient | `--style smooth` interpolates within tissue types | [Mako](docs/smooth.png) · [Ink black](docs/macaque-smooth.png) |
+| Trace anatomy | `--boundary tissue` for gray–white matter, `atlas` for all parcel outlines, `shared` for borders between parcels, `custom` for a separate contour or `none` to hide lines | [Custom mask settings](examples/templates/volume.json) |
+| Highlight a target | `--target-id` selects labels, `--target-color` sets the stroke, `--no-target` hides it independently of other lines | [Cyan outline with light borders](docs/ink-roi.png) |
+| Follow one measure through a stack | Select one plane for an ROI map and list 1–24 positions with `--cuts` | [12 axial cuts](docs/axial.png) · [Settings](examples/axial.json) |
+
+For example, keep the same human volume data and try an interpolated view in Ink black with a gray–white matter boundary. Command-line overrides leave the JSON unchanged.
+
+```bash
+python -m brainsliceplot --project examples/volume.json --style smooth --palette ink --boundary tissue --formats png pdf html --out figures/field
+```
+
+Open `figures/field.html` to switch between five sequential palettes offline. For comparisons across figures, use the same units and `--vmax`. Values beyond the display range take the endpoint color. The source values stay intact.
+
+**Check orientation.** Supply `--xyz X Y Z` in RAS world millimeters. By default the left edge of the coronal panel is R and the left edge of the axial panel is L. To put L on the left in both views, use `--orientation neurological`. Register individual data, atlas and masks to a common space before plotting. Species selection only adjusts display settings.
+
+## Save and reproduce a figure
+
+The default export includes PNG, PDF and two JSON files. The `.resolved.json` file captures the effective settings. The `.record.json` file records inputs, software versions, display limits, target visibility and warnings. To reproduce the human regional means, run this from the project root.
+
+```bash
+python -m brainsliceplot --project figures/human-regions.resolved.json --verify figures/human-regions.record.json --out checks/human-regions
+```
+
+When moving a project, copy the original inputs and keep their relative paths. `--verify` checks the input and renderer files. Check anatomical alignment visually. Choose a fresh output name or use `--force` to replace an existing export.
 
 <details>
-<summary>View the voxel grid, interpolated sections and 12-slice montage in Ink black</summary>
+<summary>Request a figure in a workspace that supports skills</summary>
 
-| [Voxel grid](examples/voxel.json) | [Continuous interpolation](examples/smooth.json) |
-|---|---|
-| [![Ink black on a 1 mm grid](docs/ink-voxel.png)](docs/ink-voxel.png) | [![Ink black with within-tissue interpolation](docs/ink-smooth.png)](docs/ink-smooth.png) |
+Copy the entire [brainsliceplot directory](brainsliceplot) to `.agents/skills/brainsliceplot` and install the dependencies above in the workspace’s Python environment. Keep `examples/data` separately if you want the full human volumes.
 
-[![All 246 BN246 labels across twelve axial sections in Ink black](docs/ink-axial.png)](docs/ink-axial.png)
-
-```bash
-python -m brainsliceplot --project examples/voxel.json --palette ink --out figures/ink-voxel
-python -m brainsliceplot --project examples/smooth.json --palette ink --out figures/ink-smooth
-python -m brainsliceplot --project examples/axial.json --palette ink --out figures/ink-axial
-```
+> Use $brainsliceplot to map t_value from scores.csv on BN246. Outline left A13 in cyan. Fix the scale at −4 to +4 and return the three orthogonal sections, ROI table and replay settings.
 
 </details>
 
-## Gallery
+[Input templates](examples/templates) · [Parameter guide in Chinese](brainsliceplot/references/options.md) · [Example data and methods in Chinese](brainsliceplot/references/data.md) · [Credits and terms](NOTICE.md)
 
-Select an example by passing its JSON to `--project`. For a quick preview, append `--formats png --dpi 100`. Publication exports default to PNG and PDF at 300 dpi for raster content.
-
-| Data and display | Runnable example | Preview |
-|---|---|---|
-| Element-wise section · Amber red | [fem.json](examples/fem.json) | [Full figure](docs/fem.png) |
-| Element-wise section · Ink black | [ink-fem.json](examples/ink-fem.json) | [Full figure](docs/ink-fem.png) |
-| BN246 regional means · Ink black | [ink-roi.json](examples/ink-roi.json) | [Full figure](docs/ink-roi.png) |
-| 1 mm grid · DAB brown | [voxel.json](examples/voxel.json) | [Full figure](docs/voxel.png) |
-| Within-tissue interpolation · Mako | [smooth.json](examples/smooth.json) | [Full figure](docs/smooth.png) |
-| BN246 regional means · Rocket | [roi.json](examples/roi.json) | [Full figure](docs/roi.png) |
-| Twelve axial sections · Mako | [axial.json](examples/axial.json) | [Full figure](docs/axial.png) |
-| Full NIfTI maps at arbitrary cuts | [volume.json](examples/volume.json) | Change `--xyz` in mm |
-| Recalculate means from both NIfTIs | [means.json](examples/means.json) | Compare [reference values](brainsliceplot/assets/demo/means.csv) |
-| Signed synthetic ROI scores · Balance | [signed.json](examples/signed.json) | [Three-row TSV](examples/results.tsv) |
-
-| DAB brown · voxel grid | Mako · continuous interpolation |
-|---|---|
-| [![DAB brown and atlas boundaries](docs/voxel.png)](docs/voxel.png) | [![Mako and shared borders](docs/smooth.png)](docs/smooth.png) |
-
-![BN246 ROI means, Rocket palette, light parcel outlines and a cyan target.](docs/roi.png)
-
-*Each parcel carries one full 3D mean. Left A13 (#49) contains 6,556 in-mask voxels. Its values are 0.254687149 V/m for TI and 0.145708183 V/m for in-phase tACS. These are example simulations.*
-
-<details>
-<summary>Show all 246 labels across 12 axial sections</summary>
-
-![Twelve axial sections displaying the TI means on the BN246 atlas](docs/axial.png)
-
-</details>
-
-## Adapt a project
-
-Copy an example to your analysis directory. Input paths are relative to the JSON file. Command-line overrides take precedence. Output paths are relative to the working directory.
-
-```bash
-python -m brainsliceplot --project examples/fem.json --palette ink --out figures/ink
-python -m brainsliceplot --project examples/roi.json --palette mako --no-target --out figures/parcels
-python -m brainsliceplot --project examples/volume.json --xyz -24 26 -10 --style smooth --out figures/new_cut
-python -m brainsliceplot --project examples/means.json --out figures/recomputed
-python -m brainsliceplot --project examples/signed.json --out figures/stats
-python -m brainsliceplot --demo roi --formats png pdf svg html --out figures/review
-```
-
-| Input | Required information | Rendering |
-|---|---|---|
-| ROI table | UTF-8 CSV or TSV, unique integer IDs, 1–6 numeric columns and matching labels | `parcel` or `voxel` |
-| ROI statistics from volumes | [Aligned scalar volumes and atlas](examples/templates/volume_means.json) on the same grid. Choose `all`, `gm` or `wm` | One mean per 3D region |
-| NIfTI | [3D scalar maps with a tissue image or mask](examples/templates/volume.json) | `voxel` or `smooth` |
-| Tetrahedra | [Cell field and tissue tags](examples/templates/mesh.json) in Gmsh, VTU, VTK or NPZ | `fem`, `voxel` or `smooth` |
-
-- Use `--inspect path/to/file` to check columns, image affines or cell field names. A three-component element vector is converted to a magnitude. Supply a scalar field for a signed component.
-- Use RAS millimetres and aligned anatomical spaces. The built-in `@bn246` and `@tissue` are in the example MNI152 space. Register individual data separately. Plotting does not run an electric field solver.
-- For a custom atlas, use a 3D integer NIfTI with background 0. Region numbering may be sparse. Blank, `NA` and omitted measurements are missing. Zero is a measured value. For signed data use `balance` and a symmetric `vmax`.
-- Choose `tissue`, `atlas`, `shared`, `custom` or `none` for the internal lines. `target` independently accepts a label list or an aligned mask. The [ROI example](examples/roi.json) shows a light line and cyan target.
-- Use `--orientation neurological` or `--orientation radiological` for a consistent left/right convention. With `reference`, the coronal panel has R on the left and the axial panel has L on the left. Check the orientation letters before comparing figures.
-- The cached FEM cuts have fixed coordinates. The volumetric examples support new cuts. Their voxel values come from the element containing each voxel centre. The cached voxel preview samples a within-tissue node interpolation. Smoothing changes the display and leaves the simulated mesh unchanged.
-
-See the [parameter manual in Chinese](brainsliceplot/references/options.md) and `python -m brainsliceplot --help`. The [project templates](examples/templates) contain placeholder file names and need your data.
-
-## Reproduce an export
-
-```bash
-python -m brainsliceplot --project examples/roi.json --out figures/roi
-python -m brainsliceplot --project figures/roi.resolved.json --verify figures/roi.record.json --out checks/roi
-```
-
-`.resolved.json` stores effective settings. `.record.json` records input and renderer hashes, software versions, scale limits, target visibility and warnings. The check compares input and renderer hashes. It does not validate registration or enforce identical fonts. Move the original data with your project, preserving relative paths. ROI runs also export `.roi.csv`. Choose a fresh output name or explicitly use `--force` to replace previous outputs.
-
-For strict replay, use the same version that generated the record, for example [v1.1.0](https://github.com/LeiGuo0812/BrainSlicePlot/tree/v1.1.0). Existing project JSON files still work.
-
-## Use as a skill
-
-The self-contained [brainsliceplot](brainsliceplot) directory contains the skill manifest, scripts, reference material and built-in assets. Use this directory as the skill root. In an agent that supports repository skills, copy it to `.agents/skills/brainsliceplot` in the target project. Install the Python dependencies in the interpreter the agent uses. Macaque assets are in `assets/macaque`. The two human volume examples live separately under `examples/data`.
-
-> Use $brainsliceplot to map the score column of my BN246 table. Highlight label 49 in cyan, use Rocket with light parcel borders, and save a PNG, PDF and replay configuration.
-
-## Development
-
-```bash
-python -m pip install ".[mesh,test]"
-python -m pytest -q
-```
-
-For the exact direct dependencies used for the reference figures on Linux with Python 3.12, add `-c brainsliceplot/scripts/requirements-full.txt` to the install command. The tests check all 246 means for both maps, tissue-aware sampling, four mesh formats, target outlines, missing values and replay after moving a project.
-
-## Credits and terms
-
-See [NOTICE.md](NOTICE.md) for the NMT, CHARM, SimNIBS, Brainnetome and coloristr sources, attribution and reuse conditions. The human example data and figures have non-commercial terms. [Simulation details and quality checks](brainsliceplot/references/simulation_QC.txt) accompany the examples.
+Non-commercial terms apply to the human example and BN246 derivatives. The macaque fields come from a simplified model. Both datasets are for illustrating the plots.
