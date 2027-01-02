@@ -1,6 +1,6 @@
 # BrainSlicePlot
 
-[简体中文](README.zh-CN.md) · [Download project](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/heads/main.zip) · [Plot your data](#your-data) · [Example files](examples) · [Data and credits](NOTICE.md)
+[简体中文](README.zh-CN.md) · [Palette gallery](#palettes) · [Download project](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/heads/main.zip) · [Plot your data](#your-data) · [Example files](examples) · [Data and credits](NOTICE.md)
 
 BrainSlicePlot draws human and macaque brain sections from electric fields, 3D images and regional statistics. Use the same planes to examine local field variations and compare means across regions of interest (ROIs).
 
@@ -14,7 +14,35 @@ BrainSlicePlot draws human and macaque brain sections from electric fields, 3D i
 
 Each figure shows coronal, axial and sagittal sections from left to right. Gray lines trace the gray–white matter boundary. Cyan outlines the target. The upper row shows maximum envelope modulation amplitude for temporal interference (TI). The lower row shows the magnitude of the vector sum for in-phase transcranial alternating current stimulation (tACS). **The two rows within each figure share a color scale.** The human and macaque examples use different models and ranges, so color intensity cannot be compared across species.
 
-[Download the offline gallery](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html) to explore the macaque sections and try different palettes in a browser.
+<a id="palettes"></a>
+
+## Six palettes on the same section
+
+This is the coronal section of the human TI field above (Y = +18 mm). Follow the cyan outline of left A13 to see how each palette distinguishes the target from the surrounding tissue.
+
+[![The same human finite-element section in Amber red, DAB brown, Mako, Rocket, Ink black and Balance](docs/palettes-fem.png)](docs/palettes-fem.png)
+
+The first five panels use the same **0–0.45 V/m** scale. Only the palette changes. **Balance** at bottom right shows TI minus the scale midpoint of 0.225 V/m. Blue marks values below that reference and warm colors mark values above it. This subtraction is only for illustrating a diverging palette.
+
+<details>
+<summary>Compare all six palettes on the macaque field through left 13m</summary>
+
+[![Six palettes on a macaque finite-element section through left area 13m](docs/palettes-macaque-fem.png)](docs/palettes-macaque-fem.png)
+
+</details>
+
+<details>
+<summary>Compare regional means in human BN246 and macaque CHARM 6</summary>
+
+Each region takes its color from its 3D mean. Light gray marks tissue outside the atlas. In each comparison, Balance uses the midpoint of that figure’s scale as zero.
+
+[![Six palettes applied to human BN246 regional means](docs/palettes-roi.png)](docs/palettes-roi.png)
+
+[![Six palettes applied to macaque CHARM 6 regional means](docs/palettes-macaque-roi.png)](docs/palettes-macaque-roi.png)
+
+</details>
+
+[View the plotting script](examples/palette_gallery.py) · [Download the offline gallery](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html)
 
 ## From an electric field to regional means
 
@@ -125,9 +153,9 @@ For scores using the bundled split CHARM 6 labels, set `"species": "macaque"` an
 
 <a id="ink-black"></a>
 
-## Choose slices, outlines and colors
+## Adjust the slices and appearance
 
-Pass any name below to `--palette`. Fields default to `warm` and ROI maps to `rocket`. The five sequential palettes share an off-white low end. `ink` reaches pure black at the upper limit. For data with negative values, use the zero-centered `balance` scale.
+Choose a [palette on the brain sections](#palettes), then pass its key below to `--palette`. Fields default to `warm` and ROI maps to `rocket`. The five sequential palettes share an off-white low end. `ink` reaches pure black at the upper limit. For data with negative values, use the zero-centered `balance` scale.
 
 ![Color scales sampled from the renderer, in order warm, dab, mako, rocket, ink and balance](docs/palettes.png)
 

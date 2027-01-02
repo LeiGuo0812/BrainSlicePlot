@@ -1,6 +1,6 @@
 # BrainSlicePlot
 
-[English](README.md) · [下载项目](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/heads/main.zip) · [用自己的数据绘图](#your-data) · [参数手册](brainsliceplot/references/options.md) · [数据与引用](NOTICE.md)
+[English](README.md) · [配色实图](#palettes) · [下载项目](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/heads/main.zip) · [用自己的数据绘图](#your-data) · [参数手册](brainsliceplot/references/options.md) · [数据与引用](NOTICE.md)
 
 BrainSlicePlot 把人脑和猕猴的电场、三维影像或脑区统计值画成切片图。既可以在切面上观察局部电场的变化，也可以在同一位置查看整个脑区的均值。
 
@@ -14,7 +14,35 @@ BrainSlicePlot 把人脑和猕猴的电场、三维影像或脑区统计值画�
 
 每幅图从左到右是冠状位、轴位和矢状位。灰线标出灰白质交界，青线标出靶区。上排显示时间干涉刺激（TI）的最大包络调制幅值，下排显示同相经颅交流电刺激（tACS）合成电场的模。**同一幅图的两行共用色标。** 人脑和猕猴示例的模型与量程不同，不能按颜色深浅比较两个物种的场强。
 
-[下载离线交互图库](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html)，在浏览器中试选切片样式和配色。
+<a id="palettes"></a>
+
+## 同一张切片的六种配色
+
+下图取自上方人脑 TI 电场的冠状切面（Y = +18 mm）。看青线圈出的左侧 A13，比较不同配色下靶区与周围组织的对比度。
+
+[![人脑左侧 A13 的有限元电场切片，依次使用 Amber red、DAB brown、Mako、Rocket、Ink black 和 Balance](docs/palettes-fem.png)](docs/palettes-fem.png)
+
+前五幅共用 **0–0.45 V/m** 色标，只有配色不同。右下角的 **Balance** 用场值减去色标中点 0.225 V/m，蓝色表示低于中点，暖色表示高于中点。这个差值仅用于演示发散配色。
+
+<details>
+<summary>查看猕猴左侧 13m 的六种配色</summary>
+
+[![猕猴有限元电场的六种配色，切面穿过左侧 13m](docs/palettes-macaque-fem.png)](docs/palettes-macaque-fem.png)
+
+</details>
+
+<details>
+<summary>查看人脑 BN246 和猕猴 CHARM 6 的脑区均值配色</summary>
+
+每个脑区按三维均值着色。浅灰色表示图谱未覆盖的组织。每组图的 Balance 都以该组色标的中点为零。
+
+[![人脑 BN246 脑区均值的六种配色](docs/palettes-roi.png)](docs/palettes-roi.png)
+
+[![猕猴 CHARM 6 脑区均值的六种配色](docs/palettes-macaque-roi.png)](docs/palettes-macaque-roi.png)
+
+</details>
+
+[查看绘图脚本](examples/palette_gallery.py) · [下载离线交互图库](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html)
 
 ## 从电场切片到脑区均值
 
@@ -127,9 +155,9 @@ python -m brainsliceplot --project brain.json --out figures/scores
 
 <a id="ink-black"></a>
 
-## 选择切面、边界和配色
+## 调整切面和外观
 
-下图中的名称可以直接传给 `--palette`。电场默认用 `warm`，ROI 默认用 `rocket`。前五套配色的低值段共用灰白底色，`ink` 在上限达到纯黑。数据含负值时用以零为中心的 `balance`。
+选好[切片配色](#palettes)后，把下图的参数名传给 `--palette`。电场默认用 `warm`，ROI 默认用 `rocket`。前五套配色的低值段共用灰白底色，`ink` 在上限达到纯黑。数据含负值时用以零为中心的 `balance`。
 
 ![用绘图程序的实际色表生成的六条色带，依次为 warm、dab、mako、rocket、ink 和 balance](docs/palettes.png)
 
