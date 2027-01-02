@@ -1,0 +1,77 @@
+name: Publish BrainSlicePlot v1.2.0
+"on":
+  push:
+    branches: ["release/v1.2.0"]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'LeiGuo0812/BrainSlicePlot' && github.ref == 'refs/heads/release/v1.2.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify the tested artifacts and publish the exact main commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          target=7c4adf6bdb610168849bc6b92dd814a0ce2568f7
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')" = "$target"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v1.2.0" --jq '[.[] | select(.ref == "refs/tags/v1.2.0")] | length')" = "0"
+          # The tested release files exceed the per-request upload size.
+          # Reassemble GitHub blob parts in order, without executing any of their contents.
+          assemble_asset() {
+            local output="$1" expected="$2" part
+            shift 2
+            for part in "$@"; do
+              gh api "repos/$GITHUB_REPOSITORY/git/blobs/$part" --jq '.content' | base64 --decode
+            done > "$output"
+            printf '%s  %s\n' "$expected" "$output" | sha256sum --check
+          }
+          assemble_asset BrainSlicePlot_Macaque.html \
+            010bb812c41471b0ab0008817dd137db20c82215a27d0a4882fc4e9cdcac2c1f \
+            7d38c2eba49b3e2a3cecf40fd492d7b30f81abab \
+            d19fbfb111c796398fc34e5f523d2ab21e50967f \
+            5cc08afcb4e35873cd71fc629a7275c85698190b \
+            2c8ac0e0583f62d01c8750d1e1dff71f75f26b1c
+          assemble_asset brainsliceplot-1.2.0-py3-none-any.whl \
+            1f6b0a5947afbf21e8b141b0cc27fc0894af8696d9bbffc6c9d9eb93c44f43cc \
+            5c3bfbad0a85520897999ce1bafb13ee725ce2d4 \
+            0cfd4c063390ed851a0a24a586ddc8ccfa516635 \
+            3fc04130e04bf12fb5ac1616e60f069ccde2d219 \
+            4c839cb52504b452eccad6011ae0fa55aab5a888
+          cat > notes.md <<'NOTES'
+          ## 猕猴脑切片 · Macaque brain sections
+
+          BrainSlicePlot 1.2.0 adds macaque plots alongside the existing human workflow. Both use the same palettes, physical scale bars, tissue and atlas lines, custom masks and target controls.
+
+          新增猕猴脑有限元、体素、连续插值、ROI 均值和多层拼图。可直接下载离线图库，在五种视图和五套顺序配色之间切换。人脑项目保留原有默认值。
+
+          [离线交互图库 / Offline gallery](https://github.com/LeiGuo0812/BrainSlicePlot/releases/download/v1.2.0/BrainSlicePlot_Macaque.html) · [完整源码 ZIP](https://github.com/LeiGuo0812/BrainSlicePlot/archive/refs/tags/v1.2.0.zip) · [中文说明](https://github.com/LeiGuo0812/BrainSlicePlot/blob/v1.2.0/README.zh-CN.md#macaque) · [English](https://github.com/LeiGuo0812/BrainSlicePlot/blob/v1.2.0/README.md#macaque)
+
+          ![Macaque FEM on orthogonal sections through left area 13m](https://raw.githubusercontent.com/LeiGuo0812/BrainSlicePlot/v1.2.0/docs/macaque-fem.png)
+
+          ### Quick start
+
+          Run these commands from the unpacked source directory. Python 3.12 is recommended.
+
+          ```bash
+          python -m pip install ".[mesh]"
+          python -m brainsliceplot --demo macaque --out figures/left13m
+          python -m brainsliceplot --demo macaque-volume --palette ink --out figures/voxel
+          python -m brainsliceplot --demo macaque-roi --formats png pdf html --out figures/roi
+          ```
+
+          The symmetric NMT v2.0 example includes 247,457 brain tetrahedra and two 0.5 mm NIfTI maps. `@charm6` retains 134 bilateral identifiers. `@charm6-lr` separates 268 hemispheric regions. Use 1032 for left 13m and 2032 for right 13m.
+
+          示例电场来自独立构建的简化头模型，仅供演示绘图。个体项目请使用已配准的图谱、组织和 RAS 毫米坐标。[数据来源和模型说明](https://github.com/LeiGuo0812/BrainSlicePlot/blob/v1.2.0/NOTICE.md)
+
+          All 44 tests passed for the source and installed wheel on Linux with Python 3.12. The human Ink black field and ROI examples match v1.1.0 pixel for pixel.
+
+          [Changes since v1.1.0](https://github.com/LeiGuo0812/BrainSlicePlot/compare/v1.1.0...v1.2.0)
+          NOTES
+          gh release create v1.2.0 --repo "$GITHUB_REPOSITORY" --target "$target" \
+            --title 'BrainSlicePlot v1.2.0 · Macaque brain sections' --latest \
+            --notes-file notes.md BrainSlicePlot_Macaque.html brainsliceplot-1.2.0-py3-none-any.whl
